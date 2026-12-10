@@ -6,9 +6,11 @@ use App\Models\City;
 use App\Models\Company;
 use App\Models\State;
 use App\Rules\Cnpj;
+use App\Services\Admissions\ContractClauses;
 use App\Services\Collections\CollectionMessage;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -139,6 +141,23 @@ class CompanyForm
                                             ->label('Registro / autorização do secretário(a)')
                                             ->placeholder('Ex.: Portaria nº 123/2020')
                                             ->maxLength(255),
+                                    ]),
+                                Section::make('Contrato de matrícula')
+                                    ->description('Cláusulas do contrato. Cabeçalho, identificação das partes, local, data e assinaturas são preenchidos pelo sistema.')
+                                    ->schema([
+                                        RichEditor::make('contract_clauses')
+                                            ->label('Cláusulas')
+                                            ->toolbarButtons([
+                                                ['h2', 'h3', 'bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
+                                                ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                                ['bulletList', 'orderedList', 'blockquote', 'table', 'horizontalRule'],
+                                                ['clearFormatting', 'undo', 'redo'],
+                                            ])
+                                            ->extraInputAttributes(['style' => 'min-height: 24rem'])
+                                            ->helperText(new HtmlString('Vale para todos os contratos impressos a partir de agora, inclusive de matrículas antigas. Revise com o jurídico. Para voltar ao texto padrão, apague tudo e salve.<br>Variáveis: '
+                                                .collect(ContractClauses::VARIABLES)
+                                                    ->map(fn (string $description, string $variable): string => '<code>'.e($variable).'</code> '.e($description))
+                                                    ->implode('; ').'.')),
                                     ]),
                             ]),
                         Tab::make('Avaliação')

@@ -1,13 +1,11 @@
 @php
     use App\Documents\DocumentText;
-    use Illuminate\Support\Number;
 
     $year = $enrollment->academicYear;
     $yearLabel = $year?->description ?? (string) ($year?->year ?? now()->year);
     $gender = $student?->gender;
     $word = fn (string $male, string $female, string $neutral): string => DocumentText::byGender($gender, $male, $female, $neutral);
     $grade = collect([$enrollment->classroom?->level?->name, $enrollment->classroom?->name])->filter()->implode(' – ');
-    $monthly = $tuition['final_amount'] ?? null;
     $logo = $company?->logoDataUri();
     $schoolContacts = collect([
         $company?->tax_id ? "CNPJ {$company->tax_id}" : null,
@@ -25,13 +23,6 @@
         $customer?->full_address ? "residente em {$customer->full_address}" : null,
         $customer?->phone ? "telefone {$customer->phone}" : null,
         $customer?->email ? "e-mail {$customer->email}" : null,
-    ])->filter()->implode(', ');
-    $planTerms = collect([
-        $monthly !== null
-            ? 'com mensalidade de <strong>'.e(Number::currency((float) $monthly, 'BRL', 'pt_BR')).'</strong> ('.e(DocumentText::moneyInWords($monthly)).')'
-                .($enrollment->day_of_payment ? ' e vencimento todo dia <strong>'.e($enrollment->day_of_payment).'</strong>' : '')
-            : null,
-        'com vigência até '.e($year?->end_at ? $year->end_at->format('d/m/Y') : 'o fim do ano letivo'),
     ])->filter()->implode(', ');
 @endphp
 <!DOCTYPE html>
@@ -194,6 +185,61 @@
         strong {
             color: var(--ink);
             font-weight: 600;
+        }
+
+        .clauses ul,
+        .clauses ol {
+            margin: 0 0 3mm;
+            padding-left: 6mm;
+        }
+
+        .clauses li p {
+            margin: 0 0 1mm;
+        }
+
+        .clauses h3 {
+            margin: 4mm 0 2mm;
+            color: var(--ink);
+            font-size: 10.5pt;
+            font-weight: 650;
+            break-after: avoid;
+        }
+
+        .clauses blockquote {
+            margin: 0 0 3mm;
+            padding-left: 4mm;
+            border-left: 3px solid var(--line);
+        }
+
+        .clauses table {
+            width: 100%;
+            margin: 0 0 3mm;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .clauses th,
+        .clauses td {
+            padding: 4px 8px;
+            border: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .clauses th p,
+        .clauses td p {
+            margin: 0;
+            text-align: inherit;
+        }
+
+        .clauses hr {
+            margin: 4mm 0;
+            border: 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .clauses a {
+            color: var(--accent);
         }
 
         .party {
@@ -375,18 +421,7 @@
             ], false) }}@if ($grade), {{ $word('matriculado', 'matriculada', 'matriculado(a)') }} em <strong>{{ $grade }}</strong>@endif.</p>
         </div>
 
-        <h2>Das obrigações</h2>
-        <p>Pelo presente instrumento, o <strong>RESPONSÁVEL</strong> se obriga a efetuar o pagamento de todas as mensalidades escolares referentes ao ano letivo de <strong>{{ $yearLabel }}</strong>, conforme tabela de preços fornecida pela <strong>ESCOLA</strong>.</p>
-        <p>A <strong>ESCOLA</strong>, por sua vez, se obriga a ministrar aulas e atividades educacionais conforme seu projeto pedagógico, cumprindo com as obrigações curriculares exigidas pela legislação educacional brasileira.</p>
-
-        <h2>Do plano contratado</h2>
-        <p>O <strong>RESPONSÁVEL</strong> contrata o plano denominado <strong>{{ $enrollment->plan?->name ?? 'não especificado' }}</strong>, constante na tabela de preços vigente, {!! $planTerms !!}.</p>
-
-        <h2>Da matrícula</h2>
-        <p>A matrícula foi formalizada em <strong>{{ ($enrollment->enrollment_date ?? now())->format('d/m/Y') }}</strong>. {{ $word('O aluno', 'A aluna', 'O(a) aluno(a)') }} compromete-se a cumprir as regras e normas disciplinares da instituição.</p>
-
-        <h2>Do cancelamento</h2>
-        <p>O cancelamento da matrícula deve ser solicitado formalmente com antecedência mínima de 30 (trinta) dias. Em caso de inadimplência, a <strong>ESCOLA</strong> poderá suspender as atividades {{ $word('do aluno', 'da aluna', 'do(a) aluno(a)') }}.</p>
+        <div class="clauses">{{ $clauses }}</div>
 
         <div class="closing">
             <p>Por estarem de acordo com os termos e condições deste contrato, as partes assinam o presente instrumento em duas vias de igual teor e forma.</p>
