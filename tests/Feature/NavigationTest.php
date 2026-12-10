@@ -39,10 +39,9 @@ class NavigationTest extends TestCase
     {
         $groups = $this->navigationFor('teacher');
 
-        $this->assertSame(['Sala de aula', 'Acadêmico', 'Financeiro'], array_values(array_filter(array_keys($groups))));
+        $this->assertSame(['Sala de aula', 'Acadêmico'], array_values(array_filter(array_keys($groups))));
         $this->assertNotContains('Matrículas', $groups['Acadêmico']);
         $this->assertNotContains('Rematrículas', $groups['Acadêmico']);
-        $this->assertSame(['Eventos e contribuições'], $groups['Financeiro']);
         $this->assertContains('Fazer chamada', $groups['Sala de aula']);
         $this->assertContains('Lançar notas', $groups['Sala de aula']);
         $this->assertArrayNotHasKey('Administração', $groups);

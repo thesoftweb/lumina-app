@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentType;
+use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Pages\EventParticipation;
 use App\Models\Classroom;
@@ -16,6 +17,7 @@ use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\Level;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\User;
 use App\Services\Events\EventContributions;
 use App\Services\Portal\PortalAuth;
@@ -208,6 +210,20 @@ class EventContributionsTest extends TestCase
         $this->assertSame(now()->addWeeks(3)->toDateString(), $event->due_date->toDateString());
         $this->assertTrue($event->acceptsPayments());
         $this->assertSame([$classroom], $event->classrooms()->pluck('classrooms.id')->all());
+    }
+
+    public function test_teacher_of_the_classroom_has_no_access_to_events(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $user = User::factory()->create();
+        $user->assignRole('teacher');
+        $teacher = Teacher::create(['name' => 'Professora', 'user_id' => $user->id]);
+        $teacher->classrooms()->attach($this->ana->classroom_id);
+        $this->actingAs($user);
+
+        $this->assertFalse($user->can('viewAny', Event::class));
+        $this->assertFalse($user->can('view', $this->event));
+        $this->get(EventResource::getUrl('participation', ['record' => $this->event]))->assertForbidden();
     }
 
     private function enroll(Customer $customer, string $name, Classroom $classroom): Enrollment

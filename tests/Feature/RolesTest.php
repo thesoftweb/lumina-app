@@ -122,7 +122,7 @@ class RolesTest extends TestCase
     {
         $user = $this->signInAs('teacher');
 
-        foreach ([Enrollment::class, Customer::class, Invoice::class, IssuedDocument::class, AcademicYear::class, ...self::ADMIN_ONLY_MODELS] as $model) {
+        foreach ([Enrollment::class, Customer::class, Invoice::class, Event::class, IssuedDocument::class, AcademicYear::class, ...self::ADMIN_ONLY_MODELS] as $model) {
             $this->assertFalse($user->can('viewAny', $model), "{$model}: viewAny");
         }
 

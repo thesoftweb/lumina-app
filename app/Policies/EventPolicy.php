@@ -11,26 +11,16 @@ class EventPolicy
     use HandlesBulkActions;
 
     /**
-     * Determine whether the user can view any models.
+     * Eventos são do financeiro: a lista de participação mostra contato dos responsáveis e quem pagou.
+     * O professor não tem acesso.
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['teacher', 'secretary', 'admin']);
+        return $user->hasAnyRole(['secretary', 'admin']);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Event $event): bool
     {
-        // Teachers can view events of their classrooms
-        if ($user->hasRole('teacher')) {
-            return $user->teacher !== null && $event->classrooms()
-                ->whereHas('teachers', fn ($query) => $query->whereKey($user->teacher->id))
-                ->exists();
-        }
-
-        // The school office and admins can view any event
         return $user->hasAnyRole(['secretary', 'admin']);
     }
 
