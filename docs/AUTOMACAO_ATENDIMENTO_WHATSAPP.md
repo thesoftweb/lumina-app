@@ -28,6 +28,8 @@ roda na VPS, e registra tudo no próprio sistema.
 5. **Cobrança de inadimplentes:** régua pelo WhatsApp que começa depois dos lembretes do Asaas. O
    assistente conversa com a família, registra a promessa de pagamento e passa a negociação para a
    secretaria (seção 15).
+6. **Kit da matrícula:** quando a matrícula do ano é confirmada, a família recebe por WhatsApp e e-mail o
+   guia do aluno (rotina, início das aulas, valores), o contrato e a lista de material da série (seção 16).
 
 **Resultado esperado:** toda conversa fica registrada na ficha (`pre_enrollment_contacts` e transcrição
 completa), e a situação do funil é atualizada. A secretaria acompanha pelo painel, assume a conversa
@@ -139,6 +141,8 @@ atendem a **todas** as condições:
 
 - `type = reenrollment` e situação aberta (`PreEnrollment::open()`)
 - `responded_at` vazio (a família ainda não confirmou pelo link)
+- o aluno ainda não tem matrícula não cancelada no ano novo. Essa condição cobre as rematrículas feitas
+  direto em Matrículas, que hoje deixam a ficha aberta (`pendencias.md`, item 5)
 - o ano letivo ainda aceita rematrícula (`acceptsReenrollmentResponse()`)
 - sem `opt_out_at` e sem `automation_paused_at`
 - `next_contact_at` vazio ou já vencido
@@ -604,6 +608,22 @@ envia e recebe mensagens no número de teste.
 **Pronto quando:** a secretaria consegue cadastrar e editar tudo sozinha, e o conteúdo de 2027 está
 completo.
 
+### Fase 1B: kit da matrícula por e-mail (1 semana)
+
+Não depende do WhatsApp nem do assistente e pode vir logo depois da Fase 1, porque já há rematrículas de
+2027 confirmadas esperando os documentos. Detalhes na seção 16.
+
+- [ ] Revisão jurídica do contrato antes do envio em massa (seção 16.8)
+- [ ] PDF do guia do aluno e do contrato gerados no servidor (dompdf, já instalado)
+- [ ] Modelo do kit no Ano letivo, com prévia
+- [ ] Provedor de e-mail com o domínio da escola verificado (SPF, DKIM, DMARC) e envio em fila com anexos
+- [ ] Ações "Baixar kit" e "Enviar kit" na matrícula, envio em lote e registro do envio
+- [ ] Lista de responsáveis sem e-mail e ajuste do e-mail na conversão da ficha (seção 16.5)
+
+**Pronto quando:** as rematrículas de 2027 já feitas recebem o kit por e-mail, e a matrícula mostra quando
+e por qual canal ele foi enviado. O envio do kit por WhatsApp entra na Fase 2 (envio de documento pela
+Evolution).
+
 ### Fase 2: WhatsApp e registro de conversas (2 a 3 dias)
 
 - [ ] Migrations: `whatsapp_conversations`, `whatsapp_messages`, colunas novas em `pre_enrollments` e
@@ -723,6 +743,8 @@ Asaas e da régua no mesmo período, e as promessas e transferências aparecem n
 | 7 | Prazo máximo de promessa que o assistente pode aceitar sozinho | 10 dias e nunca depois do próximo vencimento; acima disso, secretaria |
 | 8 | Segundo número só para comunicados em massa | Sim, se os comunicados individuais passarem de ~100 famílias por envio |
 | 9 | Quem aprova comunicados | Direção ou coordenação; a secretaria escreve |
+| 10 | Como a família assina o contrato (seção 16.6) | Agora: impresso ou pelo gov.br; plataforma de assinatura depois |
+| 11 | Provedor de e-mail | Um serviço transacional (Amazon SES, Resend, Mailgun ou Brevo) com o domínio da escola |
 
 ---
 
@@ -991,3 +1013,125 @@ A secretaria corrige o cadastro, e o sistema sincroniza com o Asaas na hora.
   não informa valores e passa para a secretaria.
 - Todo contato fica em `CollectionContact`, com `automated = true` (coluna nova), e aparece na tela de
   Inadimplência como "último contato" e "promessa", como já acontece com os contatos manuais.
+
+---
+
+## 16. Kit da matrícula e canal de e-mail
+
+Algumas rematrículas de 2027 já foram feitas, várias delas direto em Matrículas. Essas famílias precisam
+receber a rotina escolar, a lista de material, o contrato e o início das aulas. A escola está coletando os
+e-mails dos responsáveis para enviar também por lá (10/12/2026).
+
+### 16.1 O que vai no kit
+
+| Parte | De onde vem | Personalizado |
+| --- | --- | --- |
+| **Guia do aluno do ano** (PDF gerado) | Modelo do kit (16.2) + dados da matrícula: série, turma e turno; início das aulas (`AcademicYear.start_at`); mensalidade e dia de vencimento (`Enrollment::tuitionBreakdown()`); contatos da escola | Sim |
+| **Contrato de matrícula** (PDF gerado) | A view que já existe, `resources/views/enrollments/contract.blade.php`. Hoje ela só abre no navegador para imprimir; passa a ser gerada em PDF no servidor (dompdf) | Sim |
+| **Lista de material da série** | Arquivo de Assistente › Documentos (7.4), escolhido pela série da turma | Por série |
+| **Calendário e outros anexos do ano** | Documentos marcados "vai no kit" | Não |
+
+O guia, o contrato e os anexos são enviados como arquivos separados. Juntar tudo em um PDF só exigiria
+uma biblioteca de junção de PDFs, sem ganho para a família.
+
+### 16.2 Modelo do kit (Ano letivo › aba "Kit da matrícula")
+
+- **Textos de boas-vindas e da rotina:** editor com variáveis `{responsavel}`, `{aluno}`, `{serie}`,
+  `{turma}`, `{turno}`, `{inicio_aulas}`, `{mensalidade}` e `{vencimento}`. Exemplos: horários,
+  uniforme, alimentação, entrada e saída, primeiro dia.
+- **Documentos que entram:** para todas as séries ou por série.
+- **Incluir contrato:** sim ou não.
+- **Mensagens de envio:** texto curto do WhatsApp, e assunto e corpo do e-mail.
+- **Envio automático** ao confirmar a matrícula: ligado ou desligado (começa desligado).
+- **Prévia:** gera o kit de uma matrícula escolhida sem enviar.
+
+### 16.3 Quando o kit é enviado
+
+- **Individual:** botões "Baixar kit" e "Enviar kit" (WhatsApp, e-mail ou os dois) na matrícula.
+- **Em lote:** em Matrículas, filtro "ano 2027" + "kit não enviado" → "Enviar kit". É o que atende as
+  rematrículas já feitas.
+- **Automático** (depois que o envio manual estiver validado): quando a matrícula do ano é criada, pela
+  conversão da ficha ou direto em Matrículas, com o modelo do kit ligado. O envio entra na fila da central
+  de mensagens (15.1), na categoria `kit`.
+- **Reenvio:** se a turma ou o plano mudar, o kit é gerado de novo e o registro guarda qual versão foi
+  enviada.
+- **Perguntas sobre o kit:** no WhatsApp, quem responde é o assistente, com o kit da família no contexto.
+
+### 16.4 E-mail na central de mensagens
+
+- **Canal:** `outbound_messages` ganha a coluna `channel` (`whatsapp` ou `email`). O e-mail sai por um
+  Mailable em fila, com anexos.
+- **Provedor e domínio:** um serviço transacional (decisão 11) com o domínio da escola verificado (SPF,
+  DKIM e DMARC). Sem isso, os e-mails caem no spam. No `.env.example`, hoje, `MAIL_MAILER=log`.
+- **Remetente e respostas:** o remetente é o endereço da secretaria no domínio da escola, e o `Reply-To` é
+  a caixa que a secretaria lê. Nesta etapa, o assistente não responde e-mails: as respostas chegam à
+  secretaria.
+- **Status:** enviado ou falhou. Opcionalmente, devolução (bounce) pelo webhook do provedor. Abertura de
+  e-mail não é confiável e não conta como "leu".
+- **Tamanho:** até ~10 MB de anexos por e-mail. Arquivo maior vai como link temporário assinado.
+- **Comunicados** (15.2) também podem sair por e-mail, com a mesma escolha de canal.
+
+### 16.5 E-mails dos responsáveis
+
+- **Qual e-mail é usado:** o do cadastro do responsável (`customers.email`). É o mesmo que vai para o
+  Asaas.
+- **Problema hoje:**
+  - A ficha de rematrícula pede o e-mail, mas a conversão só o grava no responsável quando o cadastro
+    está vazio (`PreEnrollmentConverter::customer()`). Um e-mail novo informado pela família não
+    substitui o antigo.
+  - A rematrícula feita direto em Matrículas não passa pela ficha.
+- **Proposta:**
+  - Na conversão, se o e-mail da ficha for diferente do cadastro, a secretaria escolhe entre manter e
+    atualizar.
+  - Lista "Responsáveis sem e-mail" no painel, para a secretaria completar com os e-mails que está
+    recebendo.
+  - No WhatsApp, o assistente pode pedir o e-mail e registrá-lo como **sugestão**. A secretaria confirma
+    com um clique; o assistente não altera o cadastro sozinho.
+- **Unicidade:** `customers.email` é único, então dois responsáveis com o mesmo e-mail não são aceitos. A
+  tela precisa avisar em vez de falhar.
+
+### 16.6 Assinatura do contrato
+
+Hoje o contrato é impresso e assinado à mão. Opções:
+
+1. **Impresso:** a família imprime, assina e entrega na secretaria ou no primeiro dia de aula.
+2. **gov.br:** assinatura eletrônica avançada, gratuita (Lei 14.063/2020). A família assina o PDF no
+   portal gov.br e devolve por e-mail ou WhatsApp, e a secretaria anexa à matrícula.
+3. **Plataforma de assinatura** (Clicksign, ZapSign, D4Sign…): envio e retorno automáticos por webhook,
+   com custo por documento. Fica para depois.
+
+**Recomendação:** opções 1 e 2 agora. A matrícula ganha "contrato assinado em" (campo novo ou item da
+etapa Documentos da matrícula), para a secretaria saber quem ainda não devolveu.
+
+### 16.7 Registro
+
+**`enrollment_kit_deliveries`:**
+
+- `id`
+- `enrollment_id`
+- `channel`: whatsapp ou email
+- `outbound_message_id`
+- `files` (json: nome e hash de cada arquivo enviado)
+- `sent_by` (nulo quando automático)
+- `sent_at`
+- `status`, `error`
+- timestamps
+
+A matrícula mostra "Kit enviado em … por WhatsApp e e-mail".
+
+Opcionalmente, o contrato pode ser emitido como documento numerado (`IssuedDocument`, com o tipo novo
+"Contrato de matrícula"), com código de verificação e conteúdo congelado. Assim se sabe exatamente qual
+versão a família recebeu.
+
+### 16.8 Antes de enviar o contrato em massa
+
+- **Cláusula de suspensão:** o contrato diz "Em caso de inadimplência, a ESCOLA poderá suspender as
+  atividades do aluno" (`resources/views/enrollments/contract.blade.php:389`). A Lei 9.870/1999, art. 6º,
+  proíbe suspender provas, reter documentos e aplicar qualquer penalidade pedagógica por inadimplência.
+- **Encargos:** falta a cláusula de multa e juros (`pendencias.md`, item 1).
+- **CPF:** o contrato traz o CPF do responsável. O envio vai só para o próprio responsável, nunca para
+  grupo, e o arquivo não é enviado para a API do assistente.
+
+Revisar o contrato com o jurídico antes do primeiro envio em lote.
+
+> Este item é um levantamento técnico e não substitui a orientação jurídica da escola.

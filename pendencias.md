@@ -140,6 +140,65 @@ cobrança (seção 15.3). Corrigir junto com o item 3.
 
 **Decisão (10/12/2026):** documentar agora e corrigir depois.
 
+### 5. Rematrícula feita direto em Matrículas fica solta da ficha de rematrícula
+
+**Situação atual (10/12/2026):** já houve rematrículas de 2027 feitas direto em **Matrículas › Nova
+matrícula**, sem passar pela ficha de rematrícula. O sistema aceita a matrícula (a regra de uma matrícula
+por aluno e ano é respeitada e o "novato" é detectado pelo histórico), mas sobram quatro lacunas:
+
+1. **A ficha de rematrícula continua aberta.** Isso acontece quando a ficha foi gerada antes da matrícula
+   manual. Só a conversão marca a ficha como "Matriculada" (`PreEnrollmentConverter`). O formulário da
+   ficha esconde essa opção, e converter de novo é recusado porque o aluno já tem matrícula no ano. A
+   ficha aparece como pendente no funil e nos números do painel, e entraria no contato automático de
+   rematrícula. Fichas geradas **depois** da matrícula manual não têm o problema: a geração em lote
+   (`ReenrollmentCampaign`) pula quem já tem matrícula no ano novo.
+2. **Sem vínculo com o ano anterior.** Só a conversão grava `previous_enrollment_id`. A matrícula direta
+   não sabe qual era a matrícula de 2026.
+3. **Situação diferente.** Pela ficha, a matrícula nasce "Reservada". Direto em Matrículas, a situação
+   padrão é "Ativa", e uma matrícula de 2027 fica ativa enquanto 2026 ainda está em curso. A ativação das
+   reservadas no início do ano ainda não existe (`docs/PRE_MATRICULA.md`, seção 6).
+4. **E-mail e telefone novos não entram.** Na matrícula direta, a família não atualiza os dados pela
+   ficha. Pela ficha, a conversão só preenche o e-mail do responsável quando ele está vazio.
+
+**Conferir agora (sem mudar código):**
+
+- [ ] Em Pré-matrículas (2027, tipo Rematrícula), procurar fichas abertas de alunos que já têm matrícula
+      de 2027.
+- [ ] Nas matrículas de 2027 feitas à mão, conferir a situação ("Reservada" é o recomendado) e se a taxa e
+      as mensalidades geradas têm os vencimentos certos. Gerar a cobrança cria a cobrança no Asaas.
+- [ ] O teste manual da rematrícula (R9 a R13 de `docs/RELATORIO_TESTES_PRE_MATRICULA.md`) ainda está
+      "Pendente".
+
+**Correção proposta:**
+
+- Ao criar uma matrícula, fechar como "Matriculada" a ficha aberta do mesmo aluno e ano, gravando
+  `enrollment_id`, `converted_at`, `converted_by` e `previous_enrollment_id`.
+- Ação "Vincular a matrícula existente" na ficha, para os casos que já aconteceram.
+- Na matrícula direta, preencher `previous_enrollment_id` com a matrícula do ano anterior e sugerir a
+  situação "Reservada" quando o ano ainda não começou.
+
+**Relação:** a seleção do contato automático de rematrícula também passa a excluir quem já tem matrícula
+no ano novo (`docs/AUTOMACAO_ATENDIMENTO_WHATSAPP.md`, seção 5.1).
+
+### 6. Contrato de matrícula com cláusula de suspensão por inadimplência
+
+**Situação atual (10/12/2026):** o contrato (`resources/views/enrollments/contract.blade.php:389`) diz
+"Em caso de inadimplência, a ESCOLA poderá suspender as atividades do aluno". A Lei 9.870/1999, art. 6º,
+proíbe suspender provas, reter documentos escolares e aplicar qualquer outra penalidade pedagógica por
+inadimplência. O desligamento só é admitido ao fim do ano letivo (art. 6º, §1º). O contrato também não
+tem a cláusula de multa e juros (item 1).
+
+**Por que agora:** a escola vai enviar o contrato de 2027 às famílias, inclusive em lote pelo kit da
+matrícula (`docs/AUTOMACAO_ATENDIMENTO_WHATSAPP.md`, seção 16).
+
+**Passos:**
+
+- [ ] Revisar o texto do contrato com o jurídico: retirar ou reescrever a cláusula de suspensão e incluir
+      multa, juros e perda do desconto de pontualidade (item 1).
+- [ ] Atualizar a view do contrato antes de enviar os contratos de 2027.
+
+> Este item é um levantamento técnico e não substitui a orientação jurídica da escola.
+
 ## Resolvidas
 
 _Nenhuma ainda._
