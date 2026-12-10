@@ -123,6 +123,22 @@ class StudentsTableAndFormTest extends TestCase
         $this->assertSame('Acompanhamento pedagógico', $student->observations);
     }
 
+    public function test_create_page_opens_without_the_tabs_that_need_a_saved_student(): void
+    {
+        // As abas de autorizados e histórico dependem do aluno salvo: no cadastro o registro ainda é nulo
+        $this->get(StudentResource::getUrl('create'))
+            ->assertOk()
+            ->assertDontSee('Autorizados a buscar')
+            ->assertDontSee('Histórico escolar');
+
+        $student = $this->student('Ana', '2015-03-10');
+
+        $this->get(StudentResource::getUrl('edit', ['record' => $student]))
+            ->assertOk()
+            ->assertSee('Autorizados a buscar')
+            ->assertSee('Histórico escolar');
+    }
+
     public function test_classroom_and_status_filters_follow_the_latest_enrollment(): void
     {
         $student = $this->student('Ana', '2015-03-10');

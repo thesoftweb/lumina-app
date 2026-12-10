@@ -170,8 +170,8 @@ class StudentForm
                         ]),
                     Tab::make('Autorizados a buscar')
                         ->icon('heroicon-o-identification')
-                        ->visibleOn('edit')
-                        ->visible(fn (): bool => Gate::allows('viewAny', StudentPickupAuthorization::class))
+                        // visible() substitui o visibleOn(): a operação e a permissão ficam na mesma condição
+                        ->visible(fn (string $operation): bool => $operation === 'edit' && Gate::allows('viewAny', StudentPickupAuthorization::class))
                         ->schema([
                             LivewireComponent::make(
                                 PickupAuthorizationsRelationManager::class,
@@ -183,8 +183,7 @@ class StudentForm
                         ]),
                     Tab::make('Histórico escolar')
                         ->icon('heroicon-o-document-text')
-                        ->visibleOn('edit')
-                        ->visible(fn (): bool => Gate::allows('viewAny', TranscriptYear::class))
+                        ->visible(fn (string $operation): bool => $operation === 'edit' && Gate::allows('viewAny', TranscriptYear::class))
                         ->schema([
                             LivewireComponent::make(
                                 TranscriptYearsRelationManager::class,
