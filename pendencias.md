@@ -99,8 +99,10 @@ matrícula nova do aluno antigo, e a tela **Rematrículas** lista quem falta (`d
 
 **Em aberto:**
 
-- [ ] Ativar em lote as matrículas "Reservadas" antes do início das aulas: chamada, notas, boletim e portal
-      só mostram matrículas "Ativas".
+- [x] Ativar em lote as matrículas "Reservadas" (10/12/2026): ação **Ativar matrículas** na tela de
+      Matrículas. Falta usá-la antes do início das aulas.
+- [ ] No fim do ano, as matrículas do ano anterior continuam "Ativas". Avaliar uma ação em lote para
+      concluí-las.
 - [ ] Matrículas de 2027 feitas à mão antes desta mudança não guardam o responsável na matrícula, e a
       cobrança de eventos lê esse campo. Corrige-se no servidor com
       `php artisan enrollments:sync-customer-ids`, que só preenche o que está vazio.
