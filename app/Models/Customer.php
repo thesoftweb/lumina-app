@@ -62,6 +62,17 @@ class Customer extends Model
         return $this->hasMany(Invoice::class)->overdue();
     }
 
+    /** Atualizações de contato enviadas pelo portal. */
+    public function contactUpdateRequests()
+    {
+        return $this->hasMany(ContactUpdateRequest::class)->latest('id');
+    }
+
+    public function pendingContactUpdate()
+    {
+        return $this->hasOne(ContactUpdateRequest::class)->ofMany(['id' => 'max'], fn ($query) => $query->pending());
+    }
+
     public function collectionContacts()
     {
         return $this->hasMany(CollectionContact::class)->latest()->latest('id');

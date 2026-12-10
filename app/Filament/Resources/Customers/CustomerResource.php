@@ -12,6 +12,7 @@ use App\Filament\Resources\Customers\Schemas\CustomerForm;
 use App\Filament\Resources\Customers\Schemas\CustomerInfolist;
 use App\Filament\Resources\Customers\Tables\CustomersTable;
 use BackedEnum;
+use App\Models\ContactUpdateRequest;
 use App\Models\Customer;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -37,6 +38,19 @@ class CustomerResource extends Resource
     protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $modelLabel = 'Clientes';
+
+    /** Contatos novos enviados pelas famílias no portal, à espera da secretaria. */
+    public static function getNavigationBadge(): ?string
+    {
+        $pending = rescue(fn () => ContactUpdateRequest::query()->pending()->distinct()->count('customer_id'), 0, false);
+
+        return $pending > 0 ? (string) $pending : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Contatos novos enviados pelo portal';
+    }
 
     public static function form(Schema $schema): Schema
     {

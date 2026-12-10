@@ -70,8 +70,15 @@ CPFs em sequência, já que não há limite de tentativas.
 - Código de acesso enviado por WhatsApp ou e-mail. Depende de envio automático.
 - Senha do responsável criada no primeiro acesso, com recuperação por e-mail.
 
-**Feito em 10/12/2026:** limite de 10 tentativas erradas a cada 15 minutos por endereço de rede. Reduz o
-teste de CPFs em sequência, mas **não resolve** o item: quem já sabe o CPF continua entrando.
+**Feito em 10/12/2026:** limite de 10 tentativas erradas a cada 15 minutos por endereço de rede. Isso
+reduz o teste de CPFs em sequência, mas **não resolve** o item: quem já sabe o CPF continua entrando.
+
+**Resolvido em 10/12/2026:** o acesso passou a exigir o CPF e a data de nascimento de um dos alunos
+matriculados, com o mesmo limite de tentativas.
+- A mensagem de erro é sempre a mesma, para o portal não revelar se o CPF tem cadastro.
+- A sessão é renovada ao entrar, e "Sair" a encerra de verdade.
+
+Detalhes em `docs/PORTAL_DA_FAMILIA.md`.
 
 ### 3. Celular do responsável no Asaas: reenviar os cadastros
 

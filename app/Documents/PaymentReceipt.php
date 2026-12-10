@@ -37,7 +37,8 @@ class PaymentReceipt
         }
     }
 
-    public static function issue(InvoicePayment $payment, User $issuer): IssuedDocument
+    /** Sem $issuer, o recibo foi pedido pela família no portal. */
+    public static function issue(InvoicePayment $payment, ?User $issuer): IssuedDocument
     {
         return DB::transaction(function () use ($payment, $issuer): IssuedDocument {
             // Trava o pagamento: dois cliques seguidos não geram dois recibos

@@ -1,6 +1,6 @@
-@extends('layouts.app')
+@extends('portal.layout')
 
-@section('title', $agenda->title . ' - Portal do Aluno')
+@section('title', $agenda->title)
 
 @section('extra_css')
 <style>

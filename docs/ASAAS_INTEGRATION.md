@@ -313,15 +313,10 @@ uma cobrança a elas.
 
 ### Portal do Cliente
 
-**Arquivo:** [resources/views/portal/student.blade.php](resources/views/portal/student.blade.php)
-
-**Recursos:**
-- Nova coluna "Pagamento" na tabela de faturas
-- Botão "Pagar" que abre modal com opções:
-  - Link para Boleto
-  - Link para PIX
-- Modal responsivo com design Tailwind
-- Visível apenas para invoices com `asaas_invoice_id`
+Ver [docs/PORTAL_DA_FAMILIA.md](PORTAL_DA_FAMILIA.md).
+- **PIX:** a cobrança é criada na hora, se ainda não existir, e a confirmação aparece na tela sem
+  recarregar a página.
+- **Boleto ou cartão:** o link abre a fatura do Asaas.
 
 ## Configuração de Ambiente
 
