@@ -34,6 +34,29 @@ class StudentPortalTest extends TestCase
         $this->get('/portal/aluno')->assertRedirect(route('portal.login'));
     }
 
+    public function test_repeated_wrong_documents_are_blocked_for_a_while(): void
+    {
+        $this->familyWithInvoice(self::DOCUMENT);
+
+        // Entradas certas não contam para o bloqueio
+        foreach (range(1, 12) as $ignored) {
+            $this->post('/portal/access', ['document' => self::DOCUMENT])->assertRedirect(route('portal.show'));
+        }
+        $this->flushSession();
+
+        foreach (range(1, 10) as $ignored) {
+            $this->post('/portal/access', ['document' => '99999999999'])->assertSessionHasErrors('document');
+        }
+
+        // Depois de 10 erros, nem o CPF certo entra até o prazo passar
+        $this->post('/portal/access', ['document' => self::DOCUMENT])->assertSessionHasErrors('document');
+        $this->get('/portal/aluno')->assertRedirect(route('portal.login'));
+
+        $this->travel(16)->minutes();
+
+        $this->post('/portal/access', ['document' => self::DOCUMENT])->assertRedirect(route('portal.show'));
+    }
+
     public function test_pix_syncs_the_customer_with_the_right_state_and_returns_the_qr_code(): void
     {
         $invoiceId = $this->familyWithInvoice(self::DOCUMENT);

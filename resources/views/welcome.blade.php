@@ -70,6 +70,8 @@
     </style>
 </head>
 
+@php($whatsapp = $company?->whatsAppUrl('Olá! Vim pelo site e gostaria de informações sobre a escola.'))
+
 <body class="bg-white text-gray-800 antialiased pb-20 md:pb-0">
     <a href="#conteudo"
         class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-azul-escuro focus:px-4 focus:py-3 focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-azul-principal">
@@ -354,43 +356,24 @@
                 </h2>
 
                 <div class="grid lg:grid-cols-2 gap-6 lg:gap-12">
-                    <!-- Formulário -->
-                    <div class="bg-azul-claro p-5 sm:p-8 rounded-lg shadow-sm">
-                        <form id="contactForm" onsubmit="return submitForm(event)">
-                            <div class="mb-5">
-                                <label for="contact-name" class="block text-gray-700 font-bold mb-2">Nome</label>
-                                <input type="text" id="contact-name" name="name" autocomplete="name"
-                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white focus:outline-none focus:border-azul-principal focus:ring-2 focus:ring-azul-principal/30"
-                                    placeholder="Seu nome" required />
-                            </div>
+                    <!-- Canais de atendimento -->
+                    <div class="bg-azul-claro p-5 sm:p-8 rounded-lg shadow-sm flex flex-col justify-center">
+                        <h3 class="text-2xl font-bold text-azul-escuro mb-4">Fale com a secretaria</h3>
+                        <p class="text-gray-700 mb-6">
+                            Tire dúvidas sobre matrícula, valores e horários, ou combine uma visita à escola.
+                        </p>
 
-                            <div class="mb-5">
-                                <label for="contact-email" class="block text-gray-700 font-bold mb-2">Email</label>
-                                <input type="email" id="contact-email" name="email" autocomplete="email" inputmode="email"
-                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white focus:outline-none focus:border-azul-principal focus:ring-2 focus:ring-azul-principal/30"
-                                    placeholder="seu@email.com" required />
-                            </div>
+                        @if ($whatsapp)
+                            <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer"
+                                class="w-full min-h-[44px] inline-flex items-center justify-center bg-azul-escuro hover:bg-azul-hover text-white px-8 py-3 rounded-lg font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-azul-principal">
+                                Chamar no WhatsApp<span class="sr-only"> (abre em nova aba)</span>
+                            </a>
+                        @endif
 
-                            <div class="mb-5">
-                                <label for="contact-phone" class="block text-gray-700 font-bold mb-2">Telefone</label>
-                                <input type="tel" id="contact-phone" name="phone" autocomplete="tel" inputmode="tel"
-                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white focus:outline-none focus:border-azul-principal focus:ring-2 focus:ring-azul-principal/30"
-                                    placeholder="(83) 9XXXX-XXXX" />
-                            </div>
-
-                            <div class="mb-6">
-                                <label for="contact-message" class="block text-gray-700 font-bold mb-2">Mensagem</label>
-                                <textarea id="contact-message" name="message" rows="5"
-                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white focus:outline-none focus:border-azul-principal focus:ring-2 focus:ring-azul-principal/30"
-                                    placeholder="Sua mensagem aqui..." required></textarea>
-                            </div>
-
-                            <button type="submit"
-                                class="w-full min-h-[44px] bg-azul-escuro hover:bg-azul-hover text-white px-8 py-3 rounded-lg font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-azul-principal">
-                                Enviar Mensagem
-                            </button>
-                            <p id="contactFormStatus" class="mt-4 text-verde-secundaria font-semibold hidden" role="status" aria-live="polite"></p>
-                        </form>
+                        <p class="mt-4 text-center text-gray-700">
+                            {{ $whatsapp ? 'Ou escreva para' : 'Escreva para' }}
+                            <a href="mailto:educa.ceci@gmail.com" class="underline underline-offset-4 hover:text-azul-escuro break-all">educa.ceci@gmail.com</a>
+                        </p>
                     </div>
 
                     <!-- Informações de Contato -->
@@ -416,13 +399,15 @@
                                     </div>
                                 </div>
 
-                                <div class="flex gap-4 items-start">
-                                    <span class="text-2xl" aria-hidden="true">📞</span>
-                                    <div>
-                                        <dt class="font-bold text-gray-800">Telefone</dt>
-                                        <dd><a href="tel:+551134567890" class="text-gray-700 underline underline-offset-4 hover:text-azul-escuro">(11) 3456-7890</a></dd>
+                                @if ($company?->phone)
+                                    <div class="flex gap-4 items-start">
+                                        <span class="text-2xl" aria-hidden="true">📞</span>
+                                        <div>
+                                            <dt class="font-bold text-gray-800">Telefone e WhatsApp</dt>
+                                            <dd><a href="{{ $whatsapp ?? 'tel:'.$company->phone }}" class="text-gray-700 underline underline-offset-4 hover:text-azul-escuro">{{ $company->phone }}</a></dd>
+                                        </div>
                                     </div>
-                                </div>
+                                @endif
 
                                 <div class="flex gap-4 items-start">
                                     <span class="text-2xl" aria-hidden="true">✉️</span>
@@ -494,7 +479,9 @@
                 <div>
                     <h2 class="font-bold text-lg mb-4">Contato</h2>
                     <ul class="space-y-2">
-                        <li><span aria-hidden="true">📞 </span><a href="tel:+551134567890" class="hover:underline underline-offset-4">(11) 3456-7890</a></li>
+                        @if ($company?->phone)
+                            <li><span aria-hidden="true">📞 </span><a href="{{ $whatsapp ?? 'tel:'.$company->phone }}" class="hover:underline underline-offset-4">{{ $company->phone }}</a></li>
+                        @endif
                         <li class="break-all"><span aria-hidden="true">✉️ </span><a href="mailto:educa.ceci@gmail.com" class="hover:underline underline-offset-4">educa.ceci@gmail.com</a></li>
                         <li><span aria-hidden="true">📍 </span>Rua Serra Redonda, 115<br />Santa Rita - PB, 58303-666</li>
                     </ul>
@@ -577,17 +564,6 @@
                 if (e.matches) setOpen(false);
             });
         })();
-
-        // O formulário ainda não envia para o servidor: só confirma na tela
-        function submitForm(event) {
-            event.preventDefault();
-            const status = document.getElementById("contactFormStatus");
-            status.textContent = "Mensagem enviada com sucesso! Entraremos em contato em breve.";
-            status.classList.remove("hidden");
-            event.target.reset();
-
-            return false;
-        }
     </script>
 </body>
 

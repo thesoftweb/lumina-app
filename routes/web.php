@@ -12,10 +12,12 @@ use App\Http\Controllers\PortalEventController;
 use App\Http\Controllers\PortalPixQrCodeController;
 use App\Http\Controllers\ReportCardController;
 use App\Http\Middleware\VerifyAsaasWebhookToken;
+use App\Models\Company;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    // O site continua no ar mesmo se o banco falhar; só não mostra o telefone
+    return view('welcome', ['company' => rescue(fn () => Company::current())]);
 });
 
 // A pré-matrícula pública foi retirada: links já divulgados levam à página inicial, sem erro
