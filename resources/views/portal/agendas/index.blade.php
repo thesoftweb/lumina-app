@@ -1,6 +1,6 @@
-@extends('layouts.app')
+@extends('portal.layout')
 
-@section('title', 'Agendas - Portal do Aluno')
+@section('title', 'Agenda')
 
 @section('extra_css')
 <style>
@@ -134,12 +134,8 @@
 @section('content')
 <div class="mx-auto max-w-4xl">
     <div class="mb-6 md:mb-8">
-        <a href="{{ route('portal.show') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-bold text-gray-700 transition hover:border-azul-principal hover:text-azul-principal focus:outline-none focus:ring-4 focus:ring-blue-100">
-            <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7" />
-            </svg>
-            Voltar para o início
-        </a>
+        <h1 class="text-3xl font-bold text-azul-principal">Agenda</h1>
+        <p class="mt-1 text-gray-600">Avisos, reuniões e datas importantes das turmas dos seus filhos.</p>
     </div>
 
     @if($agendas->isEmpty())
@@ -150,7 +146,7 @@
                 </svg>
             </div>
             <p class="mt-4 font-bold text-gray-900">Nenhuma agenda publicada</p>
-            <p class="mt-1 text-sm text-gray-600">Novos avisos aparecerão aqui quando forem publicados.</p>
+            <p class="mt-1 text-sm text-gray-600">Os avisos aparecem aqui quando a escola publica algo para a turma. Alunos com matrícula ainda reservada passam a ver a agenda quando as aulas começam.</p>
         </div>
     @else
         <ol class="agenda-list" aria-label="Agendas publicadas">

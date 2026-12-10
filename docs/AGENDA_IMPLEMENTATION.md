@@ -51,10 +51,10 @@
   - Por turma específica
 - Navegação automática com ícone e label em português
 
-### 5. Controller Portal - `app/Http/Controllers/PortalAgendaController.php`
-- `index()` - Lista agendas do aluno (paginadas)
-- `upcoming()` - Agendas futuras (JSON)
-- `show($id)` - Detalhes de uma agenda
+### 5. Controller Portal - `app/Http/Controllers/Portal/PortalAgendaController.php`
+- `index()` lista as agendas das turmas com matrícula ativa da família.
+- `show($id)` mostra os detalhes de uma agenda. Se a agenda não for de uma dessas turmas, a resposta é 404.
+- O acesso passa pelo middleware `EnsurePortalCustomer` (ver `docs/PORTAL_DA_FAMILIA.md`).
 
 ### 6. Relacionamento no Classroom
 - Adicionado método `agendas()` para retornar agendas da turma

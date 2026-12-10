@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Schedule;
 use App\Models\Classroom;
 use App\Services\AgendaService;
+use App\Services\Portal\PortalAuth;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -74,23 +75,23 @@ class AgendaVisibilityTest extends TestCase
         $hidden = $this->agenda('Recado de outra turma', false, $companyId);
         $hidden->classrooms()->attach($otherClassroom->id);
 
-        $this->withSession(['customer_document' => '12345678901'])
+        $this->withSession([PortalAuth::SESSION_KEY => $customerId])
             ->get('/portal/aluno')
             ->assertOk()
-            ->assertSee('Agenda')
-            ->assertDontSee('Passeio da turma');
+            ->assertSee('Próximos avisos')
+            ->assertDontSee('Recado de outra turma');
 
-        $this->withSession(['customer_document' => '12345678901'])
+        $this->withSession([PortalAuth::SESSION_KEY => $customerId])
             ->get('/portal/agendas')
             ->assertOk()
-            ->assertSee('Voltar para o início')
+            ->assertSee('Avisos, reuniões e datas importantes')
             ->assertSee('positive.png')
             ->assertSeeInOrder(['Evento mais distante', 'Passeio da turma', 'Evento do próximo mês'])
             ->assertSee(now()->startOfMonth()->addDay()->format('d/m'))
             ->assertSee(route('portal.agendas.show', $visible->id))
             ->assertDontSee('Recado de outra turma');
 
-        $this->withSession(['customer_document' => '12345678901'])
+        $this->withSession([PortalAuth::SESSION_KEY => $customerId])
             ->get(route('portal.agendas.show', $visible->id))
             ->assertOk()
             ->assertSee('Voltar para agendas')
@@ -98,23 +99,21 @@ class AgendaVisibilityTest extends TestCase
             ->assertSee('Passeio da turma')
             ->assertSee('Levar autorização assinada.');
 
-        $this->withSession(['customer_document' => '12345678901'])
+        $this->withSession([PortalAuth::SESSION_KEY => $customerId])
             ->get(route('portal.agendas.show', $hidden->id))
             ->assertNotFound();
 
-        $this->withSession(['customer_document' => '12345678901'])
+        $this->withSession([PortalAuth::SESSION_KEY => $customerId])
             ->get('/portal/faturas')
             ->assertOk()
-            ->assertSee('Voltar para o início')
             ->assertSee('positive.png')
-            ->assertSee('Faturas Disponíveis');
+            ->assertSee('A pagar (0)');
 
-        $this->withSession(['customer_document' => '12345678901'])
+        $this->withSession([PortalAuth::SESSION_KEY => $customerId])
             ->get('/portal/matriculas')
             ->assertOk()
-            ->assertSee('Voltar para o início')
             ->assertSee('positive.png')
-            ->assertSee('Matrículas Ativas');
+            ->assertSee('Aluno Teste');
     }
 
     private function schoolRecords(): array

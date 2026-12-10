@@ -29,7 +29,7 @@ class DocumentIssuer
         Model $documentable,
         string $subject,
         array $content,
-        User $issuer,
+        ?User $issuer,
         ?string $purpose = null,
         ?CarbonInterface $validUntil = null,
     ): IssuedDocument {
@@ -69,7 +69,7 @@ class DocumentIssuer
                 'documentable_type' => $documentable->getMorphClass(),
                 'documentable_id' => $documentable->getKey(),
                 'issued_at' => $issuedAt,
-                'issued_by' => $issuer->getKey(),
+                'issued_by' => $issuer?->getKey(),
                 'content_hash' => IssuedDocument::hashContent($attributes),
             ]);
         });

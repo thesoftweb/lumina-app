@@ -6,11 +6,13 @@ use App\Http\Controllers\EnrollmentContractController;
 use App\Http\Controllers\EnrollmentKitController;
 use App\Http\Controllers\EnrollmentSheetController;
 use App\Http\Controllers\IssuedDocumentController;
-use App\Http\Controllers\PortalAgendaController;
-use App\Http\Controllers\PortalController;
-use App\Http\Controllers\PortalEventController;
-use App\Http\Controllers\PortalPixQrCodeController;
+use App\Http\Controllers\Portal\PortalAgendaController;
+use App\Http\Controllers\Portal\PortalAuthController;
+use App\Http\Controllers\Portal\PortalController;
+use App\Http\Controllers\Portal\PortalEnrollmentController;
+use App\Http\Controllers\Portal\PortalInvoiceController;
 use App\Http\Controllers\ReportCardController;
+use App\Http\Middleware\EnsurePortalCustomer;
 use App\Http\Middleware\VerifyAsaasWebhookToken;
 use App\Models\Company;
 use Illuminate\Support\Facades\Route;
@@ -28,27 +30,34 @@ Route::post('/webhooks/asaas', [AsaasWebhookController::class, 'handle'])
     ->middleware(VerifyAsaasWebhookToken::class)
     ->name('webhook.asaas');
 
-// Portal Routes
+// Portal da família: acesso com o CPF do responsável e a data de nascimento de um dos alunos
 Route::prefix('portal')->name('portal.')->group(function () {
-    Route::get('login', [PortalController::class, 'login'])->name('login');
-    Route::post('access', [PortalController::class, 'accessPortal'])->name('access');
-    Route::get('aluno', [PortalController::class, 'showStudent'])->name('show');
-    Route::get('matriculas', [PortalController::class, 'showEnrollments'])->name('enrollments.index');
-    Route::get('faturas', [PortalController::class, 'showInvoices'])->name('invoices.index');
+    Route::get('login', [PortalAuthController::class, 'login'])->name('login');
+    Route::post('access', [PortalAuthController::class, 'access'])->name('access');
+    Route::post('sair', [PortalAuthController::class, 'logout'])->name('logout');
+
+    Route::middleware(EnsurePortalCustomer::class)->group(function () {
+        Route::get('aluno', [PortalController::class, 'home'])->name('show');
+        Route::get('faturas', [PortalController::class, 'invoices'])->name('invoices.index');
+        Route::get('matriculas', [PortalController::class, 'students'])->name('enrollments.index');
+        Route::get('meus-dados', [PortalController::class, 'profile'])->name('profile');
+        Route::post('meus-dados', [PortalController::class, 'updateProfile'])->middleware('throttle:10,1')->name('profile.update');
+
+        Route::get('invoices/{invoice}/pix-qrcode', [PortalInvoiceController::class, 'pix'])->middleware('throttle:20,1')->name('invoices.pix-qrcode');
+        Route::get('faturas/{invoice}/situacao', [PortalInvoiceController::class, 'status'])->middleware('throttle:60,1')->name('invoices.status');
+        Route::get('faturas-em-aberto', [PortalInvoiceController::class, 'pending'])->middleware('throttle:30,1')->name('invoices.pending');
+        Route::get('pagamentos/{payment}/recibo', [PortalInvoiceController::class, 'receipt'])->middleware('throttle:20,1')->name('payments.receipt');
+
+        Route::get('matriculas/{enrollment}/boletim', [PortalEnrollmentController::class, 'reportCard'])->name('enrollments.report-card');
+        Route::get('matriculas/{enrollment}/guia', [PortalEnrollmentController::class, 'guide'])->name('enrollments.guide');
+        Route::get('matriculas/{enrollment}/contrato', [PortalEnrollmentController::class, 'contract'])->name('enrollments.contract');
+        Route::get('matriculas/{enrollment}/documentos/{document}', [PortalEnrollmentController::class, 'document'])->name('enrollments.document');
+
+        Route::get('agendas', [PortalAgendaController::class, 'index'])->name('agendas.index');
+        Route::get('agendas/{id}', [PortalAgendaController::class, 'show'])->whereNumber('id')->name('agendas.show');
+    });
+
     Route::redirect('student', '/portal/aluno');
-
-    // PIX QR Code Routes
-    Route::get('invoices/{invoice}/pix-qrcode', [PortalPixQrCodeController::class, 'show'])->name('invoices.pix-qrcode');
-
-    // Event Routes
-    Route::get('events', [PortalEventController::class, 'index'])->name('events.index');
-    Route::post('events/{event}/pay', [PortalEventController::class, 'store'])->name('events.store');
-    Route::get('events/{event}/payment-link', [PortalEventController::class, 'paymentLink'])->name('events.payment-link');
-
-    // Agenda Routes
-    Route::get('agendas', [PortalAgendaController::class, 'index'])->name('agendas.index');
-    Route::get('agendas/upcoming', [PortalAgendaController::class, 'upcoming'])->name('agendas.upcoming');
-    Route::get('agendas/{id}', [PortalAgendaController::class, 'show'])->name('agendas.show');
 });
 
 // Documentos emitidos: impressão para a equipe e verificação pública de autenticidade

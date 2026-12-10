@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Customers\Tables;
 
+use App\Filament\Resources\Customers\Actions\ReviewContactUpdateActions;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Models\Customer;
 use Carbon\Carbon;
@@ -28,7 +29,7 @@ class CustomersTable
             ->defaultPaginationPageOption(25)
             ->emptyStateHeading('Nenhum cliente encontrado')
             ->emptyStateDescription('Cadastre um responsável financeiro ou ajuste os filtros da busca.')
-            ->modifyQueryUsing(fn (Builder $query) => $query->withCount([
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('pendingContactUpdate')->withCount([
                 'invoices as overdue_invoices_count' => fn (Builder $query) => $query->overdue(),
             ]))
             ->columns([
@@ -36,6 +37,7 @@ class CustomersTable
                     ->label('Cliente')
                     ->weight('medium')
                     ->description(fn (Customer $record): string => $record->email ?: 'E-mail não informado')
+                    ->suffix(fn (Customer $record): ?string => $record->pendingContactUpdate ? ' · contato novo pelo portal' : null)
                     ->searchable(['name', 'email'])
                     ->sortable(),
                 TextColumn::make('document')
@@ -84,6 +86,8 @@ class CustomersTable
                     ),
                 Filter::make('overdue')->label('Com faturas vencidas')
                     ->query(fn (Builder $query) => $query->whereHas('invoices', fn (Builder $query) => $query->overdue())),
+                Filter::make('contact_update')->label('Contato novo enviado pelo portal')
+                    ->query(fn (Builder $query) => $query->whereHas('contactUpdateRequests', fn (Builder $query) => $query->pending())),
                 Filter::make('missing_contact')->label('Telefone ou e-mail não informado')
                     ->query(fn (Builder $query) => $query->where(fn (Builder $query) => $query
                         ->whereNull('phone')->orWhere('phone', '')->orWhereNull('email')->orWhere('email', ''))),
@@ -103,6 +107,7 @@ class CustomersTable
                     ])),
             ])
             ->recordActions([
+                ...ReviewContactUpdateActions::make(),
                 EditAction::make()->label('Editar')->color('gray'),
             ])
             ->toolbarActions([
