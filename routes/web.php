@@ -10,6 +10,7 @@ use App\Http\Controllers\Portal\PortalAgendaController;
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\PortalEnrollmentController;
+use App\Http\Controllers\Portal\PortalEventController;
 use App\Http\Controllers\Portal\PortalInvoiceController;
 use App\Http\Controllers\ReportCardController;
 use App\Http\Middleware\EnsurePortalCustomer;
@@ -52,6 +53,9 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('matriculas/{enrollment}/guia', [PortalEnrollmentController::class, 'guide'])->name('enrollments.guide');
         Route::get('matriculas/{enrollment}/contrato', [PortalEnrollmentController::class, 'contract'])->name('enrollments.contract');
         Route::get('matriculas/{enrollment}/documentos/{document}', [PortalEnrollmentController::class, 'document'])->name('enrollments.document');
+
+        Route::get('eventos/{event}', [PortalEventController::class, 'show'])->whereNumber('event')->name('events.show');
+        Route::post('eventos/{event}/alunos/{enrollment}/pagar', [PortalEventController::class, 'pay'])->middleware('throttle:20,1')->name('events.pay');
 
         Route::get('agendas', [PortalAgendaController::class, 'index'])->name('agendas.index');
         Route::get('agendas/{id}', [PortalAgendaController::class, 'show'])->whereNumber('id')->name('agendas.show');

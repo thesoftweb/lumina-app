@@ -26,7 +26,12 @@
         let paid = false;
 
         const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const json = (url) => fetch(url, { headers: { Accept: 'application/json' } });
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+        const json = (url, method = 'GET') => fetch(url, {
+            method,
+            headers: { Accept: 'application/json', ...(method === 'POST' ? { 'X-CSRF-TOKEN': csrf } : {}) },
+        });
+        let session = 0;
         const spinner = '<span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-azul-principal align-[-2px]"></span>';
 
         const show = (html) => {
@@ -37,6 +42,7 @@
 
         const close = () => {
             clearTimeout(timer);
+            session++;
             statusUrl = null;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -124,16 +130,21 @@
             schedule();
         };
 
+        // data-pix-method="POST": o pagamento (contribuição de evento) é criado ao abrir o PIX
         const open = async (button) => {
             clearTimeout(timer);
             paid = false;
-            statusUrl = button.dataset.statusUrl;
+            const current = ++session;
+            statusUrl = button.dataset.statusUrl || null;
             show(`<p class="py-10 text-center text-gray-600">${spinner} Gerando o PIX...</p>`);
             try {
-                const response = await json(button.dataset.pixUrl);
+                const response = await json(button.dataset.pixUrl, button.dataset.pixMethod || 'GET');
                 const data = await response.json();
+                if (current !== session) return;
+                if (response.status === 401) return error('Sua sessão terminou. Entre novamente no portal.');
                 if (!response.ok || !data.success) return error(data.message || 'Não foi possível gerar o PIX. Tente novamente.');
-                if (statusUrl) renderQr(data.data);
+                statusUrl = data.data.statusUrl || statusUrl;
+                renderQr(data.data);
             } catch (e) {
                 error('Sem conexão com o portal. Confira a internet e tente de novo.');
             }

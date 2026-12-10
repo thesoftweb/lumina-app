@@ -25,7 +25,9 @@ class EventPolicy
     {
         // Teachers can view events of their classrooms
         if ($user->hasRole('teacher')) {
-            return $event->classroom->teachers()->where('teacher_id', $user->teacher?->id)->exists();
+            return $user->teacher !== null && $event->classrooms()
+                ->whereHas('teachers', fn ($query) => $query->whereKey($user->teacher->id))
+                ->exists();
         }
 
         // The school office and admins can view any event

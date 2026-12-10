@@ -13,3 +13,8 @@ Artisan::command('inspire', function () {
 Schedule::command('asaas:reconcile', ['--since' => now()->subYear()->toDateString()])
     ->dailyAt('03:00')
     ->withoutOverlapping();
+
+// Contribuição de evento é opcional: o que não foi pago até o prazo é cancelado, para não virar dívida.
+Schedule::command('events:cancel-expired')
+    ->dailyAt('01:00')
+    ->withoutOverlapping();

@@ -24,7 +24,8 @@ contato. Não usa o login do painel administrativo.
 | Início | `/portal/aluno` | Faturas vencidas com o total atualizado, a próxima fatura, os próximos avisos e os cartões dos filhos |
 | Faturas | `/portal/faturas` | Abas "A pagar" e "Pagas"; filtro por filho (`?aluno=`); faturas canceladas não aparecem |
 | Alunos | `/portal/matriculas` | Matrículas de cada filho (situação real, ano letivo, número e data), frequência, boletim, guia, contrato e documentos do kit |
-| Agenda | `/portal/agendas` | Avisos das turmas com matrícula ativa |
+| Agenda | `/portal/agendas` | Avisos e eventos das turmas com matrícula ativa: "Próximos" primeiro, "Anteriores" recolhidos; selo "Novo" no que foi publicado nos últimos 7 dias |
+| Evento | `/portal/eventos/{evento}` | Descrição, data, valor e prazo; uma linha por filho com "Contribuir com PIX" ou "Pago em dd/mm" e o recibo |
 | Meus dados | `/portal/meus-dados` | Cadastro atual e pedido de atualização do celular e do e-mail |
 
 ### Situação e valor das faturas
@@ -80,7 +81,18 @@ contato. Não usa o login do painel administrativo.
    - Ao aplicar, o cadastro é atualizado.
    - Se o cliente já existe no Asaas, o cadastro de lá também é reenviado.
 
+## Eventos com contribuição
+
+Cadastro em **Financeiro › Eventos e contribuições**. O evento tem turmas, data, valor por aluno e prazo.
+
+- **Na agenda.** Enquanto está "Ativo", o evento aparece na agenda das turmas escolhidas, na data do evento (ou no prazo, se não tiver data). Encerrado ou cancelado, some do portal.
+- **Um pagamento por aluno.** Irmãos não somam: cada filho tem a sua fatura (tipo "evento", ligada à matrícula). A fatura só é criada quando a família clica em "Contribuir com PIX"; clicar de novo reaproveita a mesma cobrança. O PIX usa a mesma janela com confirmação automática das mensalidades.
+- **Opcional.** A rotina `events:cancel-expired` roda todo dia às 01:00 e cancela, aqui e no Asaas, as contribuições não pagas cujo prazo passou. Assim nada vira dívida nem aparece como vencido. Depois do prazo a família não gera mais cobrança.
+- **Lista de quem pagou.** Na lista de eventos, clique no evento (ou em "Participação"). A página mostra cada aluno elegível com a turma, o responsável e o telefone, a situação ("Pago", "Aguardando pagamento", "Não iniciou") e a data do pagamento. O topo traz quantos contribuíram e o total arrecadado. Dá para filtrar por situação e por turma.
+- **Recebido na secretaria.** "Registrar contribuição" dá baixa em dinheiro, PIX direto ou transferência, inclusive depois do prazo. Se a família já tinha gerado o PIX, a cobrança é baixada no Asaas.
+- Com contribuições geradas, o evento não pode ser excluído: encerre ou cancele.
+
 ## O que não existe mais
 
-- A página de eventos e o pagamento de eventos pelo portal foram removidos.
-- O `EventService` continua no sistema, porque o webhook do Asaas usa esse serviço.
+- A cobrança única de eventos por família (valores dos irmãos somados) foi substituída pelo pagamento por aluno.
+- O `EventService` ficou só com o necessário para o webhook dar baixa em cobranças antigas com referência `EVENT-{evento}-{cliente}`.

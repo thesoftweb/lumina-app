@@ -2,89 +2,75 @@
 
 namespace App\Filament\Resources\Events\Tables;
 
+use App\Filament\Resources\Events\EventResource;
+use App\Models\Event;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class EventsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->withCount([
+                'participants as paid_count' => fn (Builder $query) => $query->whereHas('invoice', fn (Builder $query) => $query->where('status', 'paid')),
+            ]))
+            ->recordUrl(fn (Event $record): string => EventResource::getUrl('participation', ['record' => $record]))
             ->columns([
                 TextColumn::make('name')
                     ->label('Evento')
+                    ->weight('semibold')
+                    ->description(fn (Event $record): string => $record->typeLabel())
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('classroom.name')
-                    ->label('Turma')
-                    ->sortable(),
-                TextColumn::make('type')
-                    ->label('Tipo')
+                TextColumn::make('classrooms.name')
+                    ->label('Turmas')
                     ->badge()
-                    ->formatStateUsing(fn($state) => match($state) {
-                        'celebration' => 'Festa/Celebração',
-                        'trip' => 'Viagem',
-                        'extracurricular' => 'Atividade Extraclasse',
-                        'contribution' => 'Contribuição',
-                        default => $state,
-                    }),
+                    ->limitList(3),
+                TextColumn::make('starts_at')
+                    ->label('Data do evento')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('—')
+                    ->sortable(),
                 TextColumn::make('amount')
-                    ->label('Valor')
+                    ->label('Por aluno')
                     ->money('BRL')
                     ->sortable(),
                 TextColumn::make('due_date')
-                    ->label('Vencimento')
-                    ->dateTime('d/m/Y H:i')
+                    ->label('Contribuições até')
+                    ->date('d/m/Y')
                     ->sortable(),
-                BadgeColumn::make('status')
-                    ->label('Status')
-                    ->colors([
-                        'success' => 'active',
-                        'warning' => 'closed',
-                        'danger' => 'canceled',
-                    ])
-                    ->formatStateUsing(fn($state) => match($state) {
-                        'active' => 'Ativo',
-                        'closed' => 'Fechado',
-                        'canceled' => 'Cancelado',
-                        default => $state,
+                TextColumn::make('paid_count')
+                    ->label('Pagos')
+                    ->badge()
+                    ->color('success')
+                    ->alignCenter(),
+                TextColumn::make('status')
+                    ->label('Situação')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => Event::STATUSES[$state] ?? $state)
+                    ->color(fn (string $state): string => match ($state) {
+                        'active' => 'success',
+                        'closed' => 'gray',
+                        default => 'danger',
                     }),
-                TextColumn::make('participants_count')
-                    ->label('Participantes Pagadores')
-                    ->counts(['participants' => fn($query) => $query->where('status', 'paid')])
-                    ->badge('primary'),
-                TextColumn::make('total_collected')
-                    ->label('Total Coletado')
-                    ->formatStateUsing(fn($record) => 'R$ ' . number_format($record->getTotalCollected(), 2, ',', '.'))
-                    ->sortable(),
-                TextColumn::make('created_at')
-                    ->label('Criado em')
-                    ->dateTime('d/m/Y H:i')
-                    ->sortable(),
             ])
             ->filters([
-                SelectFilter::make('status')
-                    ->label('Status')
-                    ->options([
-                        'active' => 'Ativo',
-                        'closed' => 'Fechado',
-                        'canceled' => 'Cancelado',
-                    ]),
-                SelectFilter::make('type')
-                    ->label('Tipo')
-                    ->options([
-                        'celebration' => 'Festa/Celebração',
-                        'trip' => 'Viagem',
-                        'extracurricular' => 'Atividade Extraclasse',
-                        'contribution' => 'Contribuição',
-                    ]),
-                SelectFilter::make('classroom_id')
-                    ->label('Turma')
-                    ->relationship('classroom', 'name'),
+                SelectFilter::make('status')->label('Situação')->options(Event::STATUSES),
+                SelectFilter::make('type')->label('Tipo')->options(Event::TYPES),
+                SelectFilter::make('classrooms')->label('Turma')->relationship('classrooms', 'name')->preload(),
             ])
-            ->defaultSort('created_at', 'desc');
+            ->recordActions([
+                Action::make('participation')
+                    ->label('Participação')
+                    ->icon('heroicon-o-users')
+                    ->url(fn (Event $record): string => EventResource::getUrl('participation', ['record' => $record])),
+                EditAction::make()->color('gray'),
+            ])
+            ->defaultSort('due_date', 'desc');
     }
 }
