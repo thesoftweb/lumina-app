@@ -73,72 +73,19 @@ CPFs em sequência, já que não há limite de tentativas.
 O mínimo imediato, independente da opção, é limitar as tentativas de acesso (`throttle` na rota
 `portal.access`).
 
-### 3. Débito técnico: celular do responsável não chega ao Asaas
+### 3. Celular do responsável no Asaas: reenviar os cadastros
 
-**Situação atual (10/12/2026):** `AsaasService::buildCustomerPayload()` (`app/Services/AsaasService.php:578`)
-monta o cadastro enviado ao Asaas na criação e na atualização do cliente (`createOrUpdateCustomer` e
-`updateCustomer`). Ele manda o telefone do responsável só no campo `phone`. No Asaas, `phone` é o
-telefone **fixo**. As notificações por SMS e WhatsApp do Asaas vão para o campo `mobilePhone`, que nunca
-é preenchido.
+**Corrigido no código (10/12/2026):** o celular passa a ir no campo `mobilePhone` do Asaas, usado nas
+notificações por SMS e WhatsApp; `phone` fica só para telefone fixo. Antes, o celular ia como fixo, e o
+Asaas só conseguia avisar por e-mail. Se o Asaas recusar um número, o cadastro é reenviado como antes.
 
-**Efeito:** o Asaas só consegue mandar lembretes de vencimento e atraso por **e-mail**. Famílias sem
-e-mail cadastrado não recebem nada do Asaas. Isso combina com o que a escola observa: "o Asaas notifica
-quando o cadastro está atualizado".
+**Falta, depois do deploy:**
 
-**Correção proposta:**
-
-- Enviar `mobilePhone` quando o número for celular: 11 dígitos com DDD e o 9 na frente, já sem
-  formatação e sem o 55.
-- Continuar enviando `phone` apenas quando o número for fixo (10 dígitos).
-- Testar com `Http::fake` os dois casos (celular e fixo), além de número vazio e número com formatação.
-
-**Cuidados ao corrigir:**
-
-- **Mudança visível para as famílias:** depois da correção, o Asaas passa a mandar SMS/WhatsApp para
-  quem hoje só recebe e-mail (ou não recebe nada). Avisar a secretaria antes.
-- **Tarifas:** conferir na conta do Asaas se as notificações por SMS/WhatsApp têm custo e quais estão
-  ligadas (Minha conta › Notificações).
-- **Clientes que já existem no Asaas:** só passam a ter o celular quando forem atualizados. Rodar uma
-  sincronização completa depois da correção, junto com o item 4.
-
-**Relação:** pré-requisito da régua de cobrança pelo WhatsApp (`docs/AUTOMACAO_ATENDIMENTO_WHATSAPP.md`,
-seção 15.3).
-
-**Decisão (10/12/2026):** documentar agora e corrigir depois.
-
-### 4. Débito técnico: agendamentos do `app/Console/Kernel.php` não rodam
-
-**Situação atual (10/12/2026):** no Laravel 12, com o `bootstrap/app.php` atual
-(`Application::configure()->withRouting(commands: routes/console.php)`), o arquivo
-`app/Console/Kernel.php` **não é carregado**. Só valem os agendamentos de `routes/console.php`. Hoje lá
-existe apenas o `asaas:reconcile`, diário às 03:00.
-
-**Agendamentos que provavelmente estão parados** (definidos só no `Kernel.php`):
-
-| Comando | Agendamento previsto | Efeito de não rodar |
-| --- | --- | --- |
-| `asaas:sync-customers --limit=500` | Diário, 00:30 | Cadastro corrigido no Lumina só chega ao Asaas quando sai uma cobrança nova para aquele responsável (`createCharge` chama `createOrUpdateCustomer`). Até lá, o Asaas notifica com os dados antigos |
-| `asaas:generate-charges --limit=1000` | Dia 1 do mês, 08:00 | Cobranças do mês não são geradas sozinhas no Asaas. Confirmar se hoje alguém gera manualmente |
-| `asaas:sync-payments --limit=500` | A cada 4 horas | Em parte coberto pelo webhook do Asaas e pelo `asaas:reconcile` diário. Avaliar se ainda é necessário |
-
-**Primeiro passo:** rodar `php artisan schedule:list` no servidor para confirmar o que está agendado de
-fato.
-
-**Correção proposta:**
-
-- Levar para `routes/console.php` os agendamentos que continuarem necessários, com os mesmos horários,
-  `withoutOverlapping` e os logs de sucesso e falha.
-- Para o `asaas:generate-charges`, antes de ligar, conferir se não vai duplicar cobranças que a
-  secretaria já gera manualmente.
-- Apagar o `app/Console/Kernel.php`, para ninguém mais agendar algo nele achando que roda.
-- Sincronizar o responsável com o Asaas também ao salvar o cadastro (alteração de nome, e-mail, telefone
-  ou endereço), em fila, para não depender do agendamento diário.
-- Conferir no Forge se o cron do `schedule:run` está ativo (Scheduler).
-
-**Relação:** pré-requisito da Fase 0 de `docs/AUTOMACAO_ATENDIMENTO_WHATSAPP.md` (item 3.1) e da régua de
-cobrança (seção 15.3). Corrigir junto com o item 3.
-
-**Decisão (10/12/2026):** documentar agora e corrigir depois.
+- [ ] Conferir na conta do Asaas (Minha conta › Notificações) quais avisos por SMS e WhatsApp estão ligados
+      e se têm custo. Famílias em atraso podem começar a receber.
+- [ ] Avisar a secretaria.
+- [ ] Reenviar os cadastros: `php artisan asaas:sync-customers --force --limit=1000`. Sem isso, cada
+      responsável só é atualizado quando sair uma cobrança nova para ele.
 
 ### 5. Matrícula e rematrícula depois da retirada da pré-matrícula
 
@@ -155,7 +102,8 @@ matrícula nova do aluno antigo, e a tela **Rematrículas** lista quem falta (`d
 - [ ] Ativar em lote as matrículas "Reservadas" antes do início das aulas: chamada, notas, boletim e portal
       só mostram matrículas "Ativas".
 - [ ] Matrículas de 2027 feitas à mão antes desta mudança não guardam o responsável na matrícula, e a
-      cobrança de eventos lê esse campo.
+      cobrança de eventos lê esse campo. Corrige-se no servidor com
+      `php artisan enrollments:sync-customer-ids`, que só preenche o que está vazio.
 - [ ] A tela Rematrículas não registra contatos nem "não vai continuar" (previsto no atendimento por
       WhatsApp).
 - [ ] Página inicial: o formulário de contato **não envia nada** (só mostra "Mensagem enviada") e o telefone
@@ -183,4 +131,8 @@ matrícula (`docs/AUTOMACAO_ATENDIMENTO_WHATSAPP.md`, seção 16).
 
 ## Resolvidas
 
-_Nenhuma ainda._
+### 4. Agendamentos do `app/Console/Kernel.php` não rodavam
+
+**Decisão (10/12/2026):** a geração de cobranças continua **manual**, e nenhum agendamento novo foi criado:
+cada cobrança já atualiza o responsável no Asaas, e os pagamentos chegam pelo webhook e pelo
+`asaas:reconcile` diário. O `Kernel.php` foi removido.

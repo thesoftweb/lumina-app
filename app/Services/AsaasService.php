@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Services\Asaas\PaymentSynchronizer;
 use App\Services\Asaas\SyncResult;
 use Carbon\CarbonInterface;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\LazyCollection;
@@ -61,10 +62,7 @@ class AsaasService
             // Caso contrário, criar novo
             $payload = $this->buildCustomerPayload($customer);
 
-            $response = Http::withHeaders($this->getHeaders())
-                ->timeout(config('asaas.timeout', 30))
-                ->connectTimeout(config('asaas.connect_timeout', 10))
-                ->post("{$this->baseUrl}/customers", $payload);
+            $response = $this->sendCustomer('post', "{$this->baseUrl}/customers", $payload);
 
             if ($response->failed()) {
                 // O Asaas manda o motivo em errors[].description
@@ -167,10 +165,7 @@ class AsaasService
         try {
             $payload = $this->buildCustomerPayload($customer);
 
-            $response = Http::withHeaders($this->getHeaders())
-                ->timeout(config('asaas.timeout', 30))
-                ->connectTimeout(config('asaas.connect_timeout', 10))
-                ->put("{$this->baseUrl}/customers/{$customer->asaas_customer_id}", $payload);
+            $response = $this->sendCustomer('put', "{$this->baseUrl}/customers/{$customer->asaas_customer_id}", $payload);
 
             if ($response->failed()) {
                 Log::error("Asaas error updating customer {$customer->asaas_customer_id}: " . $response->json('message'), $response->json() ?? []);
@@ -580,9 +575,9 @@ class AsaasService
         $payload = [
             'name' => $customer->name,
             'email' => $customer->email,
-            'phone' => $customer->phone ?? '',
             'cpfCnpj' => $this->cleanDocument($customer->document ?? ''),
             'externalReference' => (string) $customer->id,
+            ...$this->phoneFields((string) $customer->phone),
         ];
 
         // Adicionar endereço apenas se disponível
@@ -605,6 +600,53 @@ class AsaasService
         Log::debug("Asaas customer payload for customer {$customer->id}", $payload ?? []);
 
         return $payload;
+    }
+
+    /**
+     * No Asaas, mobilePhone é o celular (é para onde vão SMS e WhatsApp) e phone é o telefone fixo.
+     *
+     * @return array<string, string>
+     */
+    private function phoneFields(string $phone): array
+    {
+        $digits = preg_replace('/\D/', '', $phone);
+
+        if (in_array(strlen($digits), [12, 13], true) && str_starts_with($digits, '55')) {
+            $digits = substr($digits, 2);
+        }
+
+        if (preg_match('/^[1-9]{2}9\d{8}$/', $digits)) {
+            return ['mobilePhone' => $digits];
+        }
+
+        return $digits === '' ? [] : ['phone' => $digits];
+    }
+
+    /**
+     * Cria ou atualiza o cliente. Se o Asaas recusar o cadastro com o celular, reenvia o número como
+     * telefone fixo, para um número mal digitado não impedir a cobrança.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function sendCustomer(string $method, string $url, array $payload): Response
+    {
+        $send = fn (array $data): Response => Http::withHeaders($this->getHeaders())
+            ->timeout(config('asaas.timeout', 30))
+            ->connectTimeout(config('asaas.connect_timeout', 10))
+            ->{$method}($url, $data);
+
+        $response = $send($payload);
+
+        if ($response->status() !== 400 || ! isset($payload['mobilePhone'])) {
+            return $response;
+        }
+
+        Log::warning("Asaas recusou o cadastro do cliente {$payload['externalReference']} com o celular; reenviando como telefone fixo.");
+
+        $payload['phone'] = $payload['mobilePhone'];
+        unset($payload['mobilePhone']);
+
+        return $send($payload);
     }
 
     /**

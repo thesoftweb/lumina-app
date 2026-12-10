@@ -134,14 +134,13 @@ Depois disso o agendamento diário mantém tudo em dia.
 `asaas:reconcile --since=<hoje - 1 ano>` roda todo dia às 03:00, sem sobreposição
 (`withoutOverlapping()`), configurado em [routes/console.php](routes/console.php).
 
-Os agendamentos abaixo estão em [app/Console/Kernel.php](app/Console/Kernel.php), que **não é carregado**
-pelo Laravel 12 (o app usa `bootstrap/app.php`); para ativá-los, mova-os para `routes/console.php`:
+É o **único** agendamento. Os demais comandos são manuais:
 
-| Comando | Frequência | Hora | Descrição |
-|---------|-----------|------|-----------|
-| `asaas:sync-customers` | Diário | 00:30 | Sincroniza clientes com Asaas |
-| `asaas:generate-charges` | Mensal | 08:00 do 1º | Gera cobranças do mês |
-| `asaas:sync-payments` | 4 em 4 horas | - | Sincroniza status de pagamentos |
+| Comando | Quando rodar |
+|---------|--------------|
+| `asaas:generate-charges` | Todo mês, para gerar as cobranças. Não é agendado, para não duplicar o que já é feito à mão |
+| `asaas:sync-customers --force` | Para reenviar o cadastro de todos os responsáveis. No dia a dia, cada cobrança gerada já atualiza o responsável dela |
+| `asaas:sync-payments` | Só em caso de dúvida: o webhook e o `asaas:reconcile` já atualizam os pagamentos |
 
 #### 5. Importar cobranças criadas no painel do Asaas (`asaas:reconcile --import`)
 ```bash
