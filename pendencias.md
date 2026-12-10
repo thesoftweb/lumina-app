@@ -73,6 +73,73 @@ CPFs em sequência, já que não há limite de tentativas.
 O mínimo imediato, independente da opção, é limitar as tentativas de acesso (`throttle` na rota
 `portal.access`).
 
+### 3. Débito técnico: celular do responsável não chega ao Asaas
+
+**Situação atual (10/12/2026):** `AsaasService::buildCustomerPayload()` (`app/Services/AsaasService.php:578`)
+monta o cadastro enviado ao Asaas na criação e na atualização do cliente (`createOrUpdateCustomer` e
+`updateCustomer`). Ele manda o telefone do responsável só no campo `phone`. No Asaas, `phone` é o
+telefone **fixo**. As notificações por SMS e WhatsApp do Asaas vão para o campo `mobilePhone`, que nunca
+é preenchido.
+
+**Efeito:** o Asaas só consegue mandar lembretes de vencimento e atraso por **e-mail**. Famílias sem
+e-mail cadastrado não recebem nada do Asaas. Isso combina com o que a escola observa: "o Asaas notifica
+quando o cadastro está atualizado".
+
+**Correção proposta:**
+
+- Enviar `mobilePhone` quando o número for celular: 11 dígitos com DDD e o 9 na frente, já sem
+  formatação e sem o 55.
+- Continuar enviando `phone` apenas quando o número for fixo (10 dígitos).
+- Testar com `Http::fake` os dois casos (celular e fixo), além de número vazio e número com formatação.
+
+**Cuidados ao corrigir:**
+
+- **Mudança visível para as famílias:** depois da correção, o Asaas passa a mandar SMS/WhatsApp para
+  quem hoje só recebe e-mail (ou não recebe nada). Avisar a secretaria antes.
+- **Tarifas:** conferir na conta do Asaas se as notificações por SMS/WhatsApp têm custo e quais estão
+  ligadas (Minha conta › Notificações).
+- **Clientes que já existem no Asaas:** só passam a ter o celular quando forem atualizados. Rodar uma
+  sincronização completa depois da correção, junto com o item 4.
+
+**Relação:** pré-requisito da régua de cobrança pelo WhatsApp (`docs/AUTOMACAO_ATENDIMENTO_WHATSAPP.md`,
+seção 15.3).
+
+**Decisão (10/12/2026):** documentar agora e corrigir depois.
+
+### 4. Débito técnico: agendamentos do `app/Console/Kernel.php` não rodam
+
+**Situação atual (10/12/2026):** no Laravel 12, com o `bootstrap/app.php` atual
+(`Application::configure()->withRouting(commands: routes/console.php)`), o arquivo
+`app/Console/Kernel.php` **não é carregado**. Só valem os agendamentos de `routes/console.php`. Hoje lá
+existe apenas o `asaas:reconcile`, diário às 03:00.
+
+**Agendamentos que provavelmente estão parados** (definidos só no `Kernel.php`):
+
+| Comando | Agendamento previsto | Efeito de não rodar |
+| --- | --- | --- |
+| `asaas:sync-customers --limit=500` | Diário, 00:30 | Cadastro corrigido no Lumina só chega ao Asaas quando sai uma cobrança nova para aquele responsável (`createCharge` chama `createOrUpdateCustomer`). Até lá, o Asaas notifica com os dados antigos |
+| `asaas:generate-charges --limit=1000` | Dia 1 do mês, 08:00 | Cobranças do mês não são geradas sozinhas no Asaas. Confirmar se hoje alguém gera manualmente |
+| `asaas:sync-payments --limit=500` | A cada 4 horas | Em parte coberto pelo webhook do Asaas e pelo `asaas:reconcile` diário. Avaliar se ainda é necessário |
+
+**Primeiro passo:** rodar `php artisan schedule:list` no servidor para confirmar o que está agendado de
+fato.
+
+**Correção proposta:**
+
+- Levar para `routes/console.php` os agendamentos que continuarem necessários, com os mesmos horários,
+  `withoutOverlapping` e os logs de sucesso e falha.
+- Para o `asaas:generate-charges`, antes de ligar, conferir se não vai duplicar cobranças que a
+  secretaria já gera manualmente.
+- Apagar o `app/Console/Kernel.php`, para ninguém mais agendar algo nele achando que roda.
+- Sincronizar o responsável com o Asaas também ao salvar o cadastro (alteração de nome, e-mail, telefone
+  ou endereço), em fila, para não depender do agendamento diário.
+- Conferir no Forge se o cron do `schedule:run` está ativo (Scheduler).
+
+**Relação:** pré-requisito da Fase 0 de `docs/AUTOMACAO_ATENDIMENTO_WHATSAPP.md` (item 3.1) e da régua de
+cobrança (seção 15.3). Corrigir junto com o item 3.
+
+**Decisão (10/12/2026):** documentar agora e corrigir depois.
+
 ## Resolvidas
 
 _Nenhuma ainda._
