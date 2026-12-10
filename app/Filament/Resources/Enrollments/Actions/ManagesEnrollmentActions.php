@@ -7,6 +7,7 @@ use App\Documents\EnrollmentDeclaration;
 use App\Enums\EnrollmentStatus;
 use App\Filament\Actions\IssueDocumentAction;
 use App\Services\Admissions\EnrollmentFee;
+use App\Services\Admissions\EnrollmentKit;
 use App\Services\Asaas\ChargeOperationException;
 use App\Services\Asaas\ChargeOperations;
 use App\Services\InvoiceService;
@@ -23,6 +24,7 @@ trait ManagesEnrollmentActions
     {
         return [
             $this->createEnrollmentContractAction(),
+            $this->createEnrollmentKitAction(),
             $this->createEnrollmentDeclarationAction(),
             $this->createAttendanceDeclarationAction(),
             $this->createEnrollmentInvoiceAction(),
@@ -52,6 +54,22 @@ trait ManagesEnrollmentActions
             ->icon('heroicon-o-document-text')
             ->url(fn () => route('enrollments.contract', ['enrollment' => $this->record, 'print' => 1]))
             ->openUrlInNewTab();
+    }
+
+    /**
+     * Kit da matrícula: guia do aluno em PDF, contrato e documentos da série, para a secretaria baixar e enviar
+     */
+    private function createEnrollmentKitAction(): Action
+    {
+        return Action::make('enrollmentKit')
+            ->label('Kit da matrícula')
+            ->icon('heroicon-o-gift-top')
+            ->visible(fn (): bool => filled($this->record->academic_year_id))
+            ->modalHeading(fn (): string => 'Kit da matrícula - '.$this->record->student?->name)
+            ->modalDescription('Baixe os arquivos e envie à família pelo WhatsApp ou por e-mail.')
+            ->modalContent(fn () => view('filament.enrollments.kit-modal', ['kit' => EnrollmentKit::for($this->record)]))
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Fechar');
     }
 
     /**

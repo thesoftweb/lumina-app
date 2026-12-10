@@ -3,6 +3,7 @@
 use App\Http\Controllers\AsaasWebhookController;
 use App\Http\Controllers\DocumentVerificationController;
 use App\Http\Controllers\EnrollmentContractController;
+use App\Http\Controllers\EnrollmentKitController;
 use App\Http\Controllers\EnrollmentSheetController;
 use App\Http\Controllers\IssuedDocumentController;
 use App\Http\Controllers\PortalAgendaController;
@@ -80,7 +81,12 @@ Route::middleware('throttle:30,1')->group(function () {
 Route::prefix('enrollments')->name('enrollments.')->group(function () {
     Route::get('{enrollment}/sheet', [EnrollmentSheetController::class, 'show'])->middleware('auth')->name('sheet');
     Route::get('{enrollment}/contract', [EnrollmentContractController::class, 'show'])->middleware('auth')->name('contract');
+    Route::get('{enrollment}/guia', [EnrollmentKitController::class, 'guide'])->middleware('auth')->name('guide');
 });
+
+Route::get('documentos-para-envio/{assistantDocument}', [EnrollmentKitController::class, 'document'])
+    ->middleware('auth')
+    ->name('assistant-documents.file');
 
 Route::middleware('auth')->prefix('report-cards')->name('report-cards.')->group(function () {
     Route::get('{enrollment}', [ReportCardController::class, 'show'])->name('show');

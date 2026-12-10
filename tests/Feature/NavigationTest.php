@@ -19,7 +19,7 @@ class NavigationTest extends TestCase
         $groups = $this->navigationFor('admin');
 
         $this->assertSame(
-            ['Sala de aula', 'Acadêmico', 'Financeiro', 'Cadastros', 'Documentos', 'Configurações', 'Administração'],
+            ['Sala de aula', 'Acadêmico', 'Financeiro', 'Cadastros', 'Documentos', 'Atendimento', 'Configurações', 'Administração'],
             array_values(array_filter(array_keys($groups))),
         );
     }
@@ -32,6 +32,7 @@ class NavigationTest extends TestCase
         $this->assertSame(['Faturas', 'Inadimplência', 'Planos e mensalidades', 'Eventos e contribuições'], $groups['Financeiro']);
         $this->assertSame(['Clientes', 'Professores', 'Fornecedores'], $groups['Cadastros']);
         $this->assertSame(['Empresa', 'Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas'], $groups['Configurações']);
+        $this->assertSame(['Base de conhecimento', 'Documentos para envio'], $groups['Atendimento']);
     }
 
     public function test_teacher_only_sees_classroom_and_academic_items(): void
@@ -57,6 +58,7 @@ class NavigationTest extends TestCase
         $this->assertSame(['Faturas', 'Inadimplência', 'Eventos e contribuições'], $groups['Financeiro']);
         $this->assertSame(['Clientes', 'Professores'], $groups['Cadastros']);
         $this->assertSame(['Documentos emitidos'], $groups['Documentos']);
+        $this->assertSame(['Base de conhecimento', 'Documentos para envio'], $groups['Atendimento']);
         $this->assertSame(['Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas'], $groups['Configurações']);
         $this->assertArrayNotHasKey('Administração', $groups);
     }

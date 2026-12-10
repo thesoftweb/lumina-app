@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\AcademicYear;
 use App\Models\AccountPlan;
 use App\Models\AdmissionOffer;
+use App\Models\AssistantDocument;
 use App\Models\PreEnrollment;
 use App\Models\Schedule;
 use App\Models\Attendance;
@@ -18,8 +19,10 @@ use App\Models\Event;
 use App\Models\Grade;
 use App\Models\Invoice;
 use App\Models\IssuedDocument;
+use App\Models\KnowledgeItem;
 use App\Models\LessonPlan;
 use App\Models\Plan;
+use App\Models\SchoolItem;
 use App\Models\Student;
 use App\Models\StudentPickupAuthorization;
 use App\Models\Supplier;
@@ -97,6 +100,9 @@ class AppServiceProvider extends ServiceProvider
             Term::class,
             TranscriptYear::class,
             Level::class,
+            SchoolItem::class,
+            KnowledgeItem::class,
+            AssistantDocument::class,
         ] as $model) {
             Gate::policy($model, AdministrativePolicy::class);
         }

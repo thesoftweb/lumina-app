@@ -32,6 +32,8 @@ class AcademicYear extends Model
         'admissions_starts_at',
         'admissions_ends_at',
         'admissions_notes',
+        'kit_welcome',
+        'kit_routine',
     ];
 
     protected static function booted(): void
@@ -69,6 +71,11 @@ class AcademicYear extends Model
     public function enrollments()
     {
         return $this->hasMany(Enrollment::class, 'academic_year_id');
+    }
+
+    public function schoolItems()
+    {
+        return $this->hasMany(SchoolItem::class);
     }
 
     public function plans()
