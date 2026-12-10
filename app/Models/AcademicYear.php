@@ -17,9 +17,6 @@ class AcademicYear extends Model
         'end_at' => 'date',
         'year' => 'integer',
         'is_default' => 'boolean',
-        'admissions_open' => 'boolean',
-        'admissions_starts_at' => 'date',
-        'admissions_ends_at' => 'date',
     ];
 
     protected $fillable = [
@@ -28,10 +25,6 @@ class AcademicYear extends Model
         'start_at',
         'end_at',
         'is_default',
-        'admissions_open',
-        'admissions_starts_at',
-        'admissions_ends_at',
-        'admissions_notes',
         'kit_welcome',
         'kit_routine',
     ];
@@ -53,21 +46,6 @@ class AcademicYear extends Model
         });
     }
 
-    /** Anos com a ficha pública de pré-matrícula aberta hoje (chave ligada e dentro do período). */
-    public function scopeAcceptingPreEnrollments($query)
-    {
-        return $query->where('admissions_open', true)
-            ->where(fn ($query) => $query->whereNull('admissions_starts_at')->orWhereDate('admissions_starts_at', '<=', today()))
-            ->where(fn ($query) => $query->whereNull('admissions_ends_at')->orWhereDate('admissions_ends_at', '>=', today()));
-    }
-
-    public function acceptsPreEnrollments(): bool
-    {
-        return $this->admissions_open
-            && (! $this->admissions_starts_at || $this->admissions_starts_at->lte(today()))
-            && (! $this->admissions_ends_at || $this->admissions_ends_at->gte(today()));
-    }
-
     public function enrollments()
     {
         return $this->hasMany(Enrollment::class, 'academic_year_id');
@@ -86,15 +64,5 @@ class AcademicYear extends Model
     public function classrooms()
     {
         return $this->hasMany(Classroom::class);
-    }
-
-    public function admissionOffers()
-    {
-        return $this->hasMany(AdmissionOffer::class);
-    }
-
-    public function preEnrollments()
-    {
-        return $this->hasMany(PreEnrollment::class);
     }
 }

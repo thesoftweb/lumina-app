@@ -43,6 +43,11 @@
 <body>
     @include('pdf.header', ['school' => $school, 'logo' => $company?->logoDataUri()])
 
+    {{-- Rodapé fixo: sai em todas as páginas e nunca sobra sozinho numa página nova --}}
+    <div class="pdf-footer">
+        Dúvidas? Fale com a secretaria{{ $company?->phone ? ' pelo telefone '.$company->phone : '' }}{{ $company?->email ? ' ou pelo e-mail '.$company->email : '' }}.
+    </div>
+
     <div class="pdf-title">
         Guia do aluno {{ $year?->year }}
         <div class="pdf-subtitle">{{ $enrollment->student?->name }}</div>
@@ -110,9 +115,5 @@
             @endforeach
         </ul>
     @endif
-
-    <p class="pdf-notes" style="margin-top: 6mm">
-        Dúvidas? Fale com a secretaria{{ $company?->phone ? ' pelo telefone '.$company->phone : '' }}{{ $company?->email ? ' ou pelo e-mail '.$company->email : '' }}.
-    </p>
 </body>
 </html>

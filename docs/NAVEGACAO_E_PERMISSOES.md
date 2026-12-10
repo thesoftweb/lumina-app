@@ -8,7 +8,7 @@ Grupos e ordem definidos em `app/Enums/NavGroup.php` (a ordem dos `case` é a or
 | --- | --- |
 | (sem grupo) | Painel, Meu perfil (professor) |
 | Sala de aula | Fazer chamada, Lançar notas, Diário de classe, Planos de aula, Aniversariantes |
-| Acadêmico | Alunos, Turmas, Matrículas, Boletins, Frequências, Agendas |
+| Acadêmico | Alunos, Turmas, Matrículas, Rematrículas, Boletins, Frequências, Agendas |
 | Financeiro | Faturas, Planos e mensalidades, Eventos e contribuições |
 | Cadastros | Clientes, Professores, Fornecedores |
 | Documentos | Documentos emitidos |

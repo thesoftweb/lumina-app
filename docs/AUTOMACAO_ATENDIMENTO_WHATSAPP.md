@@ -2,9 +2,11 @@
 
 **Data:** 10/12/2026
 **Situação:** plano de implantação (nada implementado ainda)
-**Branch sugerida:** `feat/atendimento-whatsapp`, criada a partir de `feat/pre-matricula`
-**Relação com outros documentos:** usa a pré-matrícula e a rematrícula de `PRE_MATRICULA.md` e a cobrança
-do Asaas de `ASAAS_INTEGRATION.md`.
+**Branch sugerida:** `feat/atendimento-whatsapp`, criada a partir de `main`
+**Relação com outros documentos:** usa o fluxo de `MATRICULA_E_REMATRICULA.md` e a cobrança do Asaas de
+`ASAAS_INTEGRATION.md`.
+**Revisão de 10/12/2026:** a pré-matrícula (fichas e links públicos) foi retirada do sistema. O plano
+passa a partir das matrículas do ano atual e da lista **Rematrículas**.
 
 ---
 
@@ -13,15 +15,14 @@ do Asaas de `ASAAS_INTEGRATION.md`.
 Um assistente (agente de IA) fala com as famílias pelo WhatsApp da escola. Ele usa a Evolution API, que já
 roda na VPS, e registra tudo no próprio sistema.
 
-1. **Rematrícula:** todo dia útil, o assistente procura de 3 a 4 famílias que ainda não renovaram. Ele
-   envia o link individual de rematrícula e conversa com elas até a família confirmar, desistir ou
-   precisar da secretaria.
+1. **Rematrícula:** todo dia útil, o assistente procura de 3 a 4 famílias que ainda não rematricularam.
+   Ele conversa até a família dizer que quer continuar, que não vai continuar ou precisar da secretaria.
+   A matrícula é sempre feita pela secretaria.
 2. **Dúvidas da secretaria:** o assistente responde perguntas sobre valores, taxa de matrícula, livros,
    fardamento, início das aulas, horários, documentos e outros assuntos da rotina. Também envia arquivos,
    como a lista de material e o calendário.
-3. **Novatos:** quando chega uma ficha nova pela pré-matrícula pública, o assistente faz o primeiro
-   contato em minutos. Ele tira dúvidas e encaminha a visita ou a matrícula para a secretaria. Quem manda
-   mensagem sem ter ficha recebe as respostas e o link da ficha pública.
+3. **Famílias novas:** quem manda mensagem para a escola recebe as respostas. Quando quer visitar ou
+   matricular, o assistente passa para a secretaria.
 4. **Comunicados:** avisos para a escola toda, séries, turmas ou alunos, pelos grupos das turmas e/ou por
    mensagem individual. O sistema acompanha entrega e leitura e grava as respostas de autorização e
    ciência (seção 15).
@@ -31,9 +32,9 @@ roda na VPS, e registra tudo no próprio sistema.
 6. **Kit da matrícula:** quando a matrícula do ano é confirmada, a família recebe por WhatsApp e e-mail o
    guia do aluno (rotina, início das aulas, valores), o contrato e a lista de material da série (seção 16).
 
-**Resultado esperado:** toda conversa fica registrada na ficha (`pre_enrollment_contacts` e transcrição
-completa), e a situação do funil é atualizada. A secretaria acompanha pelo painel, assume a conversa
-quando precisar e decide tudo o que envolve negociação.
+**Resultado esperado:** toda conversa fica registrada (transcrição completa), e a situação de cada
+rematrícula é atualizada. A secretaria acompanha pelo painel, assume a conversa quando precisar e decide
+tudo o que envolve negociação.
 
 ### 1.1 Fora do escopo agora
 
@@ -58,11 +59,10 @@ quando precisar e decide tudo o que envolve negociação.
                     │                 API Anthropic (Claude)               │
                     │                                                      │
                     │  Agendador (cron) ─▶ rematricula:contatar --limite=4 │
-                    │  Ficha nova (PreEnrollmentIntake) ─▶ primeiro contato│
                     └──────────────────────────────────────────────────────┘
                                    │
                          MySQL + painel Filament
-             (fichas, contatos, conversas, base de conhecimento, configurações)
+             (matrículas, conversas, base de conhecimento, configurações)
 ```
 
 - **O agente roda dentro do Laravel.** Ele usa a API de Mensagens da Anthropic e ferramentas que
@@ -116,16 +116,12 @@ Os agendamentos novos deste plano ficam em `routes/console.php`.
 
 | Necessidade | Já existe |
 | --- | --- |
-| Lead de novato e ficha de rematrícula, no mesmo funil | `PreEnrollment` (`type`: `new` / `reenrollment`), `PreEnrollmentStatus` |
-| Fichas de rematrícula geradas em lote | `ReenrollmentCampaign` |
-| Link individual de rematrícula; a família confirma por ele | `PreEnrollment::reenrollmentUrl()`, `responded_at` |
-| Histórico de contatos que muda a situação da ficha | `PreEnrollmentContact::record()`, aba de contatos da ficha |
-| Ficha nova chegando pelo link público (com aceite LGPD de contato sobre a matrícula) | `PreEnrollmentIntake::submit()`, `consent_at` |
+| Quem falta rematricular | `PendingReenrollments` e a tela **Rematrículas** |
 | Mensalidade e desconto disponível | `Plan` (`base_amount`, `final_value`, `discountLabel()`) |
-| Taxa de matrícula e série/turno ofertados | `AdmissionOffer` (`enrollment_fee`, `grade_label`, `shift`) |
-| Início das aulas, prazo das inscrições, avisos | `AcademicYear` (`start_at`, `admissions_ends_at`, `admissions_notes`) |
-| Regra "novato sem desconto" | `PreEnrollmentType::allowsDiscount()` |
-| Telefone normalizado e link do WhatsApp | `PreEnrollment::setGuardianPhoneAttribute()`, `whatsappUrl()` |
+| Taxa de matrícula, livros e fardamento | "Valores padrão" do ano (`school_items`, `EnrollmentFee`) |
+| Início das aulas | `AcademicYear.start_at` |
+| Regra "novato sem desconto" | `Student::isNewStudentIn()` e a validação da matrícula |
+| Telefone do responsável | `Customer.phone` |
 | Canal de contato | `CollectionChannel::WhatsApp` |
 | Webhook idempotente processado em fila | padrão do `AsaasWebhookController` + `AsaasWebhookEvent` |
 | Responsáveis com dívida | `OverdueDebt` e a tela de Inadimplência |
@@ -136,73 +132,53 @@ Os agendamentos novos deste plano ficam em `routes/console.php`.
 
 ### 5.1 Rematrícula: contato diário
 
-O comando `rematricula:contatar --limite=4` roda de segunda a sexta às 8h30 e escolhe as fichas que
-atendem a **todas** as condições:
+O comando `rematricula:contatar --limite=4` roda de segunda a sexta às 8h30. Ele parte da mesma lista da
+tela **Rematrículas** (`PendingReenrollments`): alunos do ano atual sem matrícula no ano novo. Quem é
+rematriculado sai da lista sozinho. Também precisam ser atendidas **todas** estas condições:
 
-- `type = reenrollment` e situação aberta (`PreEnrollment::open()`)
-- `responded_at` vazio (a família ainda não confirmou pelo link)
-- o aluno ainda não tem matrícula não cancelada no ano novo. Essa condição cobre as rematrículas feitas
-  direto em Matrículas, que hoje deixam a ficha aberta (`pendencias.md`, item 5)
-- o ano letivo ainda aceita rematrícula (`acceptsReenrollmentResponse()`)
+- a rematrícula não está como "Não vai continuar" nem "Quer continuar"
 - sem `opt_out_at` e sem `automation_paused_at`
 - `next_contact_at` vazio ou já vencido
 - sem contato nos últimos 4 dias (configurável)
 - `contact_attempts` menor que 3 (configurável)
 - *(decisão pendente, seção 12)* o responsável não tem fatura vencida
 
-**Ordem de prioridade:** primeiro quem nunca foi contatado, depois o prazo mais próximo e por fim o
-contato mais antigo. Cada lead vira um job com horário aleatório dentro da janela configurada (ex.: entre
-9h e 11h30), para os envios não saírem todos juntos.
+**Ordem de prioridade:** primeiro quem nunca foi contatado e depois o contato mais antigo. Cada família
+vira um job com horário aleatório dentro da janela configurada (ex.: entre 9h e 11h30), para os envios não
+saírem todos juntos.
 
 **O que o job faz:**
 
 1. Monta o contexto da família (seção 6).
-2. Pede ao agente a primeira mensagem, personalizada com o nome do responsável e do aluno, a série do
-   próximo ano e o prazo.
-3. Envia a mensagem pela Evolution, junto com o link de rematrícula.
+2. Pede ao agente a primeira mensagem, personalizada com o nome do responsável e do aluno.
+3. Envia a mensagem pela Evolution.
 4. Grava a mensagem em `whatsapp_messages`.
-5. Registra um `PreEnrollmentContact` com a situação "Em contato".
-6. Soma 1 em `contact_attempts`.
+5. Marca o acompanhamento como "Em contato" e soma 1 em `contact_attempts`.
 
 **A conversa continua pela seção 5.4.** Ela termina quando acontece uma destas coisas:
 
-- **A família confirma pelo link:** o `responded_at` é preenchido pelo fluxo que já existe. O assistente
-  agradece e para de procurar a família.
-- **A família diz que não vai renovar:** a ficha vai para "Desistiu", com o motivo.
+- **A família quer continuar:** o acompanhamento vira "Quer continuar" e a conversa vai para a secretaria,
+  que faz a matrícula.
+- **A família diz que não vai continuar:** "Não vai continuar", com o motivo.
 - **Pede retorno numa data:** grava `next_contact_at`.
 - **A conversa vai para a secretaria:** seção 5.5.
 
-### 5.2 Novatos: ficha nova pela pré-matrícula pública
+### 5.2 Famílias novas
 
-- Quando `PreEnrollmentIntake::submit()` cria uma ficha `type = new`, o sistema dispara um job de
-  primeiro contato com alguns minutos de espera. Fora do horário de atendimento, o contato fica para o
-  início do próximo expediente.
-- **Primeira mensagem:**
-  - agradece a ficha e confirma o protocolo (`code`)
-  - informa a série/turno escolhidos e os valores da vaga (mensalidade e taxa de matrícula)
-  - pergunta se a família tem dúvidas ou quer conhecer a escola
-- **Objetivo da conversa:** responder as dúvidas e levar a família a **visitar a escola** ou a **levar os
-  documentos**.
-  - Quando a família quer visitar, o assistente coleta o dia e o período preferidos e passa para a
-    secretaria com a situação "Visita agendada (a confirmar)". A secretaria confirma a data.
-  - Quando a família quer seguir com a matrícula, a ficha vai para "Aguardando documentos" e o
-    assistente envia a lista de documentos (base de conhecimento ou `admissions_notes`).
-- **Sem desconto:** novato não tem desconto (regra da escola). O assistente nunca oferece desconto a
-  novato. Se a família pedir, ele explica que os valores são os da tabela e, se ela insistir, passa para a
-  secretaria.
-- **Retorno sem resposta:** se a família não responder, há um novo contato em 2 dias e um último em 5
-  dias (configurável). Depois disso, a ficha fica para a secretaria.
-- A ficha pública tem aceite de contato sobre a matrícula (LGPD), registrado em `consent_at`.
+Não há ficha nem link: a família nova é quem procura a escola. O assistente:
 
-### 5.3 Mensagem de número sem ficha
+- responde as dúvidas com a base de conhecimento e os valores do ano
+- coleta o nome, a idade ou série da criança e, se a família quiser visitar, o dia e o período preferidos
+- passa para a secretaria com o resumo; a secretaria cadastra o aluno e faz a matrícula
 
-Às vezes chega mensagem de um número que não está em nenhuma ficha aberta. O assistente:
+**Sem desconto:** novato não tem desconto (regra da escola). O assistente nunca oferece desconto a
+novato. Se a família pedir, ele explica que os valores são os da tabela e, se ela insistir, passa para a
+secretaria.
 
-- responde as dúvidas com a base de conhecimento (sem dados de nenhuma família)
-- envia o link da ficha pública do ano com inscrições abertas (`/pre-matricula/{ano}`)
-- registra a conversa como **contato avulso** (`whatsapp_conversations` sem `pre_enrollment_id`)
+### 5.3 Mensagem de número não cadastrado
 
-Quando a ficha chega com o mesmo telefone, a conversa é ligada a ela.
+Número que não está em nenhum cadastro é tratado como família nova (5.2), sem dados de nenhuma família, e
+a conversa fica sem responsável ligado.
 
 Se a pessoa disser que já é aluno e o número não bater, o assistente passa para a secretaria. Ele não
 procura a família por nome, para não expor dados de terceiros.
@@ -217,7 +193,7 @@ procura a família por nome, para não expor dados de terceiros.
    (`automation_paused_at`).
 4. **Mensagem da família:**
    - grava em `whatsapp_messages`
-   - encontra a ficha pelo telefone. Compara DDD + os últimos 8 dígitos, porque a Evolution às vezes
+   - encontra o responsável pelo telefone. Compara DDD + os últimos 8 dígitos, porque a Evolution às vezes
      devolve o número sem o 9º dígito
    - agenda o job `AtenderConversa` com ~60 segundos de espera, juntando as mensagens que chegarem nesse
      intervalo
@@ -249,7 +225,7 @@ procura a família por nome, para não expor dados de terceiros.
 
 - marca `handoff_at` e o motivo, e pausa o assistente naquela conversa
 - registra um contato com o resumo do que a família quer
-- a ficha aparece no filtro **"Precisa de atendimento"**, e a secretaria recebe um aviso (notificação do
+- a conversa aparece no filtro **"Precisa de atendimento"**, e a secretaria recebe um aviso (notificação do
   Filament e e-mail)
 - o assistente diz à família que a secretaria vai responder, com o horário de atendimento
 
@@ -271,14 +247,12 @@ da API, o que deixa as chamadas repetidas mais baratas.
 4. **Valores padrão do ano** (livros, fardamento, taxas): da tabela `school_items` (seção 7.2).
 5. **Catálogo de documentos:** só id, título, descrição e série. O conteúdo do arquivo não vai para a API.
 6. **Dados da família:**
-   - tipo (novato ou rematrícula)
+   - novato ou rematrícula
    - nome do responsável e do aluno
-   - série/turno do próximo ano
-   - mensalidade e taxa da vaga
+   - turma atual e série
+   - mensalidade e taxa de matrícula do ano novo
    - desconto disponível (só na rematrícula e conforme a política)
-   - prazo da rematrícula
-   - situação da ficha
-   - resumo dos contatos anteriores
+   - situação do acompanhamento e resumo dos contatos anteriores
 7. **Histórico da conversa:** as mensagens de `whatsapp_messages`, como turnos de usuário e assistente.
 
 **Nunca vão para a API:** CPF, endereço, dados de saúde e necessidades especiais, nem dados de outras
@@ -293,22 +267,21 @@ valor de cada fatura.
 
 | Pergunta | Fonte |
 | --- | --- |
-| Mensalidade | Plano da vaga (`Plan.base_amount`) |
-| Taxa de matrícula/rematrícula | Vaga (`AdmissionOffer.enrollment_fee`) |
+| Mensalidade | Plano da turma (`Plan.base_amount`) |
+| Taxa de matrícula/rematrícula | "Valores padrão" do ano (`school_items`) |
 | Desconto na rematrícula | `Plan::discountLabel()`, conforme a política (7.5) |
 | Início das aulas | `AcademicYear.start_at` |
-| Prazo da rematrícula/inscrição | `AcademicYear.admissions_ends_at` |
-| Documentos necessários e avisos | `AcademicYear.admissions_notes` |
+| Documentos necessários e avisos | Base de conhecimento (7.3) |
 
 Quando um valor muda no painel, o assistente já passa a usar o novo, sem cadastrar nada duas vezes.
 
 ### 7.2 Valores padrão: livros, fardamento, taxas
 
-Nova aba **"Valores padrão"** no Ano letivo, no mesmo formato da aba de vagas
-(`AdmissionOffersRelationManager`). Cada linha tem:
+Nova aba **"Valores padrão"** no Ano letivo, (já implementada).
+Cada linha tem:
 
 - nome (ex.: "Kit de livros 3º ano", "Camiseta manga curta")
-- tipo: livro, fardamento, material ou taxa
+- tipo: taxa de matrícula, livro, fardamento, material ou outra taxa
 - série/nível, ou "todas"
 - valor
 - tamanhos disponíveis (fardamento, só informativo)
@@ -363,10 +336,7 @@ Página **Assistente › Configurações**:
   - janela de envio
   - intervalo entre tentativas
   - máximo de tentativas
-- **Novatos:**
-  - primeiro contato ligado/desligado
-  - espera inicial
-  - retornos (dias)
+- **Famílias novas:** respostas ligadas/desligadas
 - **Política de desconto** (rematrícula), com três opções:
   1. não falar de desconto
   2. dizer que existe condição na rematrícula, sem valor, e passar para a secretaria (**recomendado**,
@@ -374,7 +344,7 @@ Página **Assistente › Configurações**:
   3. informar o desconto do plano "mediante confirmação da secretaria"
 - **Assuntos que sempre vão para a secretaria:** reclamação, dívida/financeiro, bolsa, transferência,
   laudo ou necessidade especial, cancelamento, troca de turma
-- **Mensagens modelo** de abertura (rematrícula e novato). O assistente adapta para cada família.
+- **Mensagem modelo** de abertura da rematrícula. O assistente adapta para cada família.
 - **Instruções extras** (texto livre)
 - **E-mail/usuários** que recebem os avisos de transferência
 
@@ -384,8 +354,7 @@ Página **Assistente › Configurações**:
   ele diz que vai confirmar, registra a pergunta sem resposta e passa para a secretaria.
 - O assistente nunca concede desconto, nunca altera valor e nunca promete vaga. Para novato, nunca fala
   em desconto.
-- Ele não confirma matrícula nem rematrícula. Quem confirma é a família, pelo link (rematrícula), ou a
-  secretaria (conversão da ficha).
+- Ele não confirma matrícula nem rematrícula. Quem matricula é a secretaria.
 - Ele não pede nem repete CPF, dados de saúde ou dados de dívida pelo chat.
 - Ele não fala de outra família nem de outro aluno.
 - Atende **"SAIR"/"PARAR"** (e variações): grava `opt_out_at`, confirma e não envia mais nada.
@@ -399,52 +368,50 @@ Página **Assistente › Configurações**:
 
 | Onde | O que fica |
 | --- | --- |
-| `pre_enrollment_contacts` (já existe) | Um registro por conversa ou resultado, com o resumo do assistente, canal WhatsApp e a situação depois do contato. Aparece na aba de contatos da ficha. O assistente é identificado por `automated = true` |
-| `whatsapp_conversations` (nova) | Uma por telefone: ficha ligada, situação (ativa, pausada, transferida, encerrada), quando foi transferida e o motivo |
+| `reenrollment_followups` (nova) | Um registro por aluno e ano: situação (em contato, quer continuar, não vai continuar), motivo, próximo contato e resumo do assistente. Aparece na tela Rematrículas |
+| `whatsapp_conversations` (nova) | Uma por telefone: responsável ligado, situação (ativa, pausada, transferida, encerrada), quando foi transferida e o motivo |
 | `whatsapp_messages` (nova) | Transcrição completa: direção, autor (família, assistente ou secretaria), texto, tipo de mídia, id da Evolution (único), status de envio, erro |
 | `assistant_unanswered_questions` (nova) | Perguntas que a base não cobria. A secretaria responde e, com um botão, transforma a resposta em item da base |
 | `assistant_runs` (nova) | Uma linha por chamada ao agente: tokens, custo estimado, ferramentas usadas, erro. Serve para acompanhar o custo |
 
 **Telas no Filament:**
 
-- **Ficha de pré-matrícula:**
-  - nova aba "Conversa" com a transcrição
+- **Rematrículas** (já existe):
+  - situação do acompanhamento e conversa com a transcrição
   - botões "Pausar/retomar automação", "Marcar como resolvido" e "Enviar mensagem"
   - filtro "Precisa de atendimento"
 - **Assistente › Painel:**
   - contatos do dia e taxa de resposta
-  - confirmadas pelo link
+  - famílias que querem continuar
   - desistências com motivo
   - transferências abertas
   - perguntas sem resposta
   - custo do mês
-- **Assistente › Simulador:** a secretaria escolhe uma ficha (ou "número desconhecido"), escreve como se
+- **Assistente › Simulador:** a secretaria escolhe um aluno (ou "número desconhecido"), escreve como se
   fosse a família e vê a resposta e as ferramentas que seriam usadas, sem enviar nada. Use para testar a
   base de conhecimento antes de ligar o envio e depois de cada mudança.
 - **Resumo diário** por e-mail para a secretaria, às 17h: quem foi contatado, quem respondeu, quem
-  confirmou e o que está esperando atendimento.
+  quer continuar e o que está esperando atendimento.
 
 ---
 
 ## 9. Modelo de dados
 
-**`pre_enrollments` (colunas novas):**
+**`reenrollment_followups`:**
 
-- `automation_paused_at` (timestamp, nulo)
-- `opt_out_at` (timestamp, nulo)
-- `next_contact_at` (timestamp, nulo)
+- `id`
+- `enrollment_id` (matrícula do ano atual) e `academic_year_id` (ano novo), únicos juntos
+- `status`: pending, in_contact, wants_to_continue ou declined
+- `decline_reason` (nulo)
+- `automation_paused_at`, `opt_out_at`, `next_contact_at` (nulos)
 - `contact_attempts` (smallint, padrão 0)
-- `handoff_at` (timestamp, nulo) e `handoff_reason` (string, nulo)
-
-**`pre_enrollment_contacts` (coluna nova):**
-
-- `automated` (boolean, padrão false)
+- `handoff_at` e `handoff_reason` (nulos)
+- timestamps
 
 **`whatsapp_conversations`:**
 
 - `id`
 - `phone`, único e normalizado com DDI, mais o índice nos últimos 8 dígitos
-- `pre_enrollment_id` (nulo)
 - `customer_id` (nulo): responsável já cadastrado, usado por comunicados e cobrança (seção 15)
 - `status`
 - `paused_at`, `handoff_at`, `handoff_reason`
@@ -534,32 +501,29 @@ Página **Assistente › Configurações**:
 | Classe | Papel |
 | --- | --- |
 | `App\Services\WhatsApp\EvolutionClient` | `sendText`, `sendDocument`, `sendPresence` ("digitando…"), respeita o `dry_run` e normaliza o telefone |
-| `App\Services\WhatsApp\PhoneMatcher` | Liga o telefone à conversa e à ficha (DDD + últimos 8 dígitos) |
+| `App\Services\WhatsApp\PhoneMatcher` | Liga o telefone à conversa e ao responsável (DDD + últimos 8 dígitos) |
 | `App\Http\Controllers\EvolutionWebhookController` | Confere o token, filtra e grava a mensagem, agenda o job |
 | `App\Jobs\AtenderConversa` | Um atendimento: contexto → agente → ferramentas → envio → registro. Em fila, sem sobreposição por conversa (`WithoutOverlapping` pela conversa) |
-| `App\Jobs\PrimeiroContato` | Primeira mensagem de rematrícula ou de novato |
-| `App\Console\Commands\ContatarRematriculas` | `rematricula:contatar --limite= --dry-run`, escolhe as fichas e agenda os jobs |
+| `App\Jobs\PrimeiroContato` | Primeira mensagem de rematrícula |
+| `App\Console\Commands\ContatarRematriculas` | `rematricula:contatar --limite= --dry-run`, escolhe as famílias e agenda os jobs |
 | `App\Services\Assistant\ContextBuilder` | Monta as camadas da seção 6 |
 | `App\Services\Assistant\SchoolAssistant` | Chama a API da Anthropic, faz o laço das ferramentas e registra `assistant_runs` |
 | `App\Services\Assistant\Tools\*` | Uma classe por ferramenta (abaixo) |
-| Filament: `KnowledgeItemResource`, `AssistantDocumentResource`, `AssistantSettings` (página), `AssistantSimulator` (página), `SchoolItemsRelationManager`, aba "Conversa" na ficha, `AssistantStatsWidget` | Telas |
+| Filament: `KnowledgeItemResource`, `AssistantDocumentResource`, `AssistantSettings` (página), `AssistantSimulator` (página), `SchoolItemsRelationManager`, conversa na tela Rematrículas, `AssistantStatsWidget` | Telas |
 
 ### 10.1 Ferramentas do agente
 
 | Ferramenta | O que faz | Usa |
 | --- | --- | --- |
-| `consultar_valores(serie?)` | Mensalidade, taxa e valores padrão de outra série | `AdmissionOffer`, `Plan`, `school_items` |
-| `enviar_link_rematricula()` | Envia o link individual (só para ficha de rematrícula aberta) | `reenrollmentUrl()` |
-| `enviar_link_pre_matricula()` | Envia o link da ficha pública do ano aberto | rota `pre-enrollment` |
+| `consultar_valores(serie?)` | Mensalidade, taxa e valores padrão de outra série | `Plan`, `school_items` |
 | `enviar_documento(id)` | Envia um arquivo do catálogo | `assistant_documents` + `EvolutionClient` |
-| `registrar_resultado(situacao, resumo, motivo?)` | Registra o contato e move a ficha (em contato, aguardando documentos, visita a confirmar, desistiu) | `PreEnrollmentContact::record()` |
+| `registrar_resultado(situacao, resumo, motivo?)` | Atualiza o acompanhamento (em contato, quer continuar, não vai continuar) | `reenrollment_followups` |
 | `agendar_retorno(data, motivo)` | A família pediu para falar depois | `next_contact_at` |
 | `transferir_para_secretaria(motivo, resumo)` | Pausa o assistente e avisa a secretaria | seção 5.5 |
 | `registrar_pergunta_sem_resposta(pergunta)` | Alimenta a fila de perguntas sem resposta | `assistant_unanswered_questions` |
 | `parar_contato()` | Opt-out | `opt_out_at` |
 
-As ferramentas validam tudo no servidor. Por exemplo: `enviar_link_rematricula` recusa ficha de novato, e
-`registrar_resultado` não aceita "Matriculada" (só a conversão da secretaria faz isso).
+As ferramentas validam tudo no servidor. Por exemplo: nenhuma delas cria, altera ou confirma matrícula.
 
 ### 10.2 Chamada à API (notas de implementação)
 
@@ -623,7 +587,7 @@ Não depende do WhatsApp nem do assistente e pode vir logo depois da Fase 1, por
 - [ ] Provedor de e-mail com o domínio da escola verificado (SPF, DKIM, DMARC) e envio em fila com anexos
 - [x] Ação "Kit da matrícula" na matrícula: abrir e baixar o guia, o contrato e os documentos da série
 - [ ] "Enviar kit" na matrícula, envio em lote e registro do envio
-- [ ] Lista de responsáveis sem e-mail e ajuste do e-mail na conversão da ficha (seção 16.5)
+- [ ] Lista de responsáveis sem e-mail (seção 16.5)
 
 **Pronto quando:** as rematrículas de 2027 já feitas recebem o kit por e-mail, e a matrícula mostra quando
 e por qual canal ele foi enviado. O envio do kit por WhatsApp entra na Fase 2 (envio de documento pela
@@ -631,15 +595,14 @@ Evolution).
 
 ### Fase 2: WhatsApp e registro de conversas (2 a 3 dias)
 
-- [ ] Migrations: `whatsapp_conversations`, `whatsapp_messages`, colunas novas em `pre_enrollments` e
-      `pre_enrollment_contacts`
+- [ ] Migrations: `whatsapp_conversations`, `whatsapp_messages`, `reenrollment_followups`
 - [ ] `EvolutionClient`, `PhoneMatcher`, `EvolutionWebhookController` (fora do CSRF, com token)
 - [ ] Mensagem enviada pela secretaria pelo celular pausa a conversa
-- [ ] Aba "Conversa" na ficha, botões de pausar e retomar, "Enviar mensagem" pelo painel
+- [ ] Conversa na tela Rematrículas, botões de pausar e retomar, "Enviar mensagem" pelo painel
 - [ ] Já nascer como central de mensagens (seção 15.1): conversa ligada também ao responsável cadastrado
       e todo envio passando pela fila única `outbound_messages`, mesmo que só a rematrícula use no começo
 
-**Pronto quando:** as mensagens trocadas manualmente com um número de teste aparecem na ficha certa,
+**Pronto quando:** as mensagens trocadas manualmente com um número de teste aparecem no responsável certo,
 inclusive com o número sem o 9º dígito, e não há duplicidade quando a Evolution reenvia o webhook.
 
 ### Fase 3: agente e simulador, sem envio real (3 a 4 dias)
@@ -655,7 +618,7 @@ inclusive com o número sem o 9º dígito, e não há duplicidade quando a Evolu
   - pedido de "SAIR"
   - reclamação
   - pedido de documento
-  - família que já confirmou
+  - família que já foi rematriculada
   - número desconhecido
 
 **Pronto quando:** nas conversas de teste, o assistente não inventa nenhum valor ou data, transfere todos
@@ -667,21 +630,19 @@ os casos da lista de transferência, e a secretaria aprova o tom das respostas.
 - [ ] **Semana 1:** `ASSISTANT_DRY_RUN=true`. O comando roda, gera as mensagens e grava com status
       `dry_run`. A secretaria lê todas no painel.
 - [ ] **Semana 2:** envio real com `--limite=1` nos primeiros 3 dias, depois `--limite=4`
-- [ ] Acompanhar no painel: respostas, confirmações pelo link, transferências, perguntas sem resposta e
+- [ ] Acompanhar no painel: respostas, famílias que querem continuar, transferências, perguntas sem resposta e
       custo
 
 **Pronto quando:** uma semana com 4 contatos/dia, sem mensagem errada enviada e sem bloqueio do número.
 
-### Fase 5: novatos (1 semana de desenvolvimento + piloto)
+### Fase 5: famílias novas (3 a 4 dias de desenvolvimento + piloto)
 
-- [ ] Primeiro contato disparado pela ficha nova (`PreEnrollmentIntake`), respeitando o horário
-- [ ] Retornos de novatos sem resposta
-- [ ] Atendimento de número sem ficha + ligação da conversa quando a ficha chegar
-- [ ] Situação "Visita agendada (a confirmar)" + aviso à secretaria
+- [ ] Atendimento de número não cadastrado, com coleta do interesse e da visita
+- [ ] Transferência para a secretaria com o resumo
 - [ ] Piloto: 1 semana com o modo teste e depois ligado
 
-**Pronto quando:** toda ficha nova recebe o primeiro contato dentro do horário, e as visitas pedidas
-chegam à secretaria.
+**Pronto quando:** quem chega pelo WhatsApp recebe resposta dentro do horário, e os pedidos de visita e
+matrícula chegam à secretaria.
 
 ### Fase 6 (posterior): venda de livros e fardamento com cobrança pelo Asaas
 
@@ -761,14 +722,14 @@ Asaas e da régua no mesmo período, e as promessas e transferências aparecem n
   - Se o volume crescer, migrar para a API oficial do WhatsApp (Cloud API) com modelos de mensagem
     aprovados. O `EvolutionClient` fica atrás de uma interface para facilitar a troca.
 - **LGPD:**
-  - Novatos aceitaram o contato sobre a matrícula na ficha (`consent_at`).
+  - Famílias novas só recebem resposta: o assistente nunca as procura primeiro.
   - Famílias de rematrícula já têm relação com a escola.
   - Em todos os casos: opt-out respeitado, dados mínimos enviados à API (seção 6) e transcrições
     guardadas no sistema da escola. Definir quanto tempo guardar as transcrições (sugestão: 2 anos) e
     citar o atendimento automatizado na política de privacidade.
 - **Resposta errada:** o assistente só usa os dados do sistema e da base. A fila de perguntas sem
   resposta e o simulador fazem a base crescer com casos reais, e o resumo diário permite revisar.
-- **Custo:** cada conversa custa centavos de dólar. Com 4 rematrículas por dia mais os novatos, a ordem de
+- **Custo:** cada conversa custa centavos de dólar. Com 4 rematrículas por dia mais as famílias novas, a ordem de
   grandeza é de poucos dólares por dia. O valor real aparece em `assistant_runs` e no painel. Configurar
   um limite de gasto no Console da Anthropic.
 - **Assistente fora do ar:** se a API, a Evolution ou a fila falharem, as mensagens continuam gravadas
@@ -790,12 +751,11 @@ Asaas e da régua no mesmo período, e as promessas e transferências aparecem n
 - **Rematrícula:**
   - famílias contatadas
   - respostas
-  - confirmadas pelo link em até 7 dias após o contato
+  - matriculadas em até 7 dias após o contato
   - desistências com motivo
-- **Novatos:**
-  - tempo até o primeiro contato
-  - fichas que viraram visita ou documentos
-  - fichas convertidas em matrícula
+- **Famílias novas:**
+  - tempo até a primeira resposta
+  - pedidos de visita e de matrícula passados à secretaria
 - **Atendimento:**
   - % de conversas resolvidas sem a secretaria
   - transferências por motivo
@@ -828,9 +788,9 @@ assistente, base de conhecimento e registro. Para isso, o que foi desenhado para
 
 ### 15.1 O que muda na base
 
-- **Conversa ligada ao responsável:** `whatsapp_conversations.customer_id`, além da ficha de
-  pré-matrícula. Comunicados e cobrança são para famílias que já estudam na escola (`customer.phone`).
-- **Fila única de envio (`outbound_messages`):** todo envio passa por ela: rematrícula, novato,
+- **Conversa ligada ao responsável:** `whatsapp_conversations.customer_id`. Rematrícula, comunicados e
+  cobrança são para famílias que já estudam na escola (`customer.phone`).
+- **Fila única de envio (`outbound_messages`):** todo envio passa por ela: rematrícula,
   comunicado e cobrança. A fila aplica:
   - ritmo (ex.: uma mensagem a cada 20 a 40 segundos, máximo por hora configurável)
   - horário comercial
@@ -853,10 +813,10 @@ assistente, base de conhecimento e registro. Para isso, o que foi desenhado para
 **`outbound_messages`:**
 
 - `id`
-- `category`: reenrollment, new_lead, announcement ou collection
+- `category`: reenrollment, announcement ou collection
 - `whatsapp_conversation_id` ou `whatsapp_group_id`
 - `body`, `assistant_document_id` (nulo)
-- `source_type` / `source_id`: ficha, comunicado ou fatura de origem
+- `source_type` / `source_id`: rematrícula, comunicado ou fatura de origem
 - `priority`
 - `scheduled_at`, `sent_at`
 - `status`: queued, sent, failed, canceled ou dry_run
@@ -1055,8 +1015,8 @@ uma biblioteca de junção de PDFs, sem ganho para a família.
 - **Individual:** botões "Baixar kit" e "Enviar kit" (WhatsApp, e-mail ou os dois) na matrícula.
 - **Em lote:** em Matrículas, filtro "ano 2027" + "kit não enviado" → "Enviar kit". É o que atende as
   rematrículas já feitas.
-- **Automático** (depois que o envio manual estiver validado): quando a matrícula do ano é criada, pela
-  conversão da ficha ou direto em Matrículas, com o modelo do kit ligado. O envio entra na fila da central
+- **Automático** (depois que o envio manual estiver validado): quando a matrícula do ano é criada,
+  com o modelo do kit ligado. O envio entra na fila da central
   de mensagens (15.1), na categoria `kit`.
 - **Reenvio:** se a turma ou o plano mudar, o kit é gerado de novo e o registro guarda qual versão foi
   enviada.
@@ -1080,14 +1040,9 @@ uma biblioteca de junção de PDFs, sem ganho para a família.
 
 - **Qual e-mail é usado:** o do cadastro do responsável (`customers.email`). É o mesmo que vai para o
   Asaas.
-- **Problema hoje:**
-  - A ficha de rematrícula pede o e-mail, mas a conversão só o grava no responsável quando o cadastro
-    está vazio (`PreEnrollmentConverter::customer()`). Um e-mail novo informado pela família não
-    substitui o antigo.
-  - A rematrícula feita direto em Matrículas não passa pela ficha.
+- **Problema hoje:** a matrícula não pede o e-mail. Se ele mudou ou está vazio, só aparece no cadastro
+  do responsável.
 - **Proposta:**
-  - Na conversão, se o e-mail da ficha for diferente do cadastro, a secretaria escolhe entre manter e
-    atualizar.
   - Lista "Responsáveis sem e-mail" no painel, para a secretaria completar com os e-mails que está
     recebendo.
   - No WhatsApp, o assistente pode pedir o e-mail e registrá-lo como **sugestão**. A secretaria confirma

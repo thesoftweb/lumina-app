@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Centro Educacional Criança Inteligente</title>
     <meta name="description"
-        content="Centro Educacional Criança Inteligente, em Santa Rita - PB: ensino de excelência, proposta pedagógica com metodologias ativas e pré-matrícula online." />
+        content="Centro Educacional Criança Inteligente, em Santa Rita - PB: ensino de excelência, proposta pedagógica com metodologias ativas e atendimento às famílias." />
     <meta name="theme-color" content="#0094d2" />
 
     <!-- Tailwind CSS -->
@@ -94,10 +94,6 @@
                 <a href="#atividades" class="text-gray-700 hover:text-azul-principal font-medium rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-principal">Atividades</a>
                 <a href="#contato" class="text-gray-700 hover:text-azul-principal font-medium rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-principal">Contato</a>
                 <a href="{{ route('portal.login') }}" class="text-gray-700 hover:text-azul-principal font-medium rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-principal">Portal</a>
-                <a href="{{ route('pre-enrollment.index') }}"
-                    class="bg-azul-escuro hover:bg-azul-hover text-white px-5 py-2.5 rounded-lg font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-azul-principal">
-                    Pré-matrícula
-                </a>
             </nav>
 
             <!-- Botão do menu mobile -->
@@ -123,12 +119,6 @@
                 <li><a href="#atividades" class="block py-3 text-lg text-gray-700 hover:text-azul-principal font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-principal rounded">Atividades</a></li>
                 <li><a href="#contato" class="block py-3 text-lg text-gray-700 hover:text-azul-principal font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-principal rounded">Contato</a></li>
                 <li><a href="{{ route('portal.login') }}" class="block py-3 text-lg text-gray-700 hover:text-azul-principal font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-principal rounded">Portal do responsável</a></li>
-                <li class="py-4">
-                    <a href="{{ route('pre-enrollment.index') }}"
-                        class="block w-full text-center bg-azul-escuro hover:bg-azul-hover text-white px-6 py-3 rounded-lg font-bold text-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-azul-principal">
-                        Pré-matrícula
-                    </a>
-                </li>
             </ul>
         </nav>
     </header>
@@ -153,12 +143,8 @@
                     seu filho.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                    <a href="{{ route('pre-enrollment.index') }}"
-                        class="inline-flex items-center justify-center min-h-[44px] bg-white text-azul-escuro hover:bg-azul-claro px-6 py-3 rounded-lg font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-azul-escuro focus-visible:ring-white">
-                        Fazer pré-matrícula
-                    </a>
                     <a href="#contato"
-                        class="inline-flex items-center justify-center min-h-[44px] border-2 border-white text-white hover:bg-white/10 px-6 py-3 rounded-lg font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-azul-escuro focus-visible:ring-white">
+                        class="inline-flex items-center justify-center min-h-[44px] bg-white text-azul-escuro hover:bg-azul-claro px-6 py-3 rounded-lg font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-azul-escuro focus-visible:ring-white">
                         Quero falar com CECI
                     </a>
                 </div>
@@ -261,12 +247,6 @@
                     </div>
                 </div>
 
-                <div class="text-center mt-8">
-                    <a href="{{ route('pre-enrollment.index') }}"
-                        class="inline-flex items-center justify-center min-h-[44px] w-full sm:w-auto bg-white text-verde-secundaria px-6 py-3 rounded-lg font-bold hover:bg-verde-claro transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-verde-secundaria focus-visible:ring-white">
-                        Faça a pré-matrícula
-                    </a>
-                </div>
             </div>
         </section>
 
@@ -506,7 +486,6 @@
                         <li><a href="#ensino" class="inline-block py-1 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Ensino</a></li>
                         <li><a href="#proposta" class="inline-block py-1 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Proposta</a></li>
                         <li><a href="#atividades" class="inline-block py-1 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Atividades</a></li>
-                        <li><a href="{{ route('pre-enrollment.index') }}" class="inline-block py-1 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Pré-matrícula</a></li>
                         <li><a href="{{ route('portal.login') }}" class="inline-block py-1 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Portal do responsável</a></li>
                     </ul>
                 </nav>
@@ -557,12 +536,8 @@
         style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))">
         <div class="flex gap-3">
             <a href="#contato"
-                class="flex-1 inline-flex items-center justify-center min-h-[44px] rounded-lg border-2 border-azul-escuro text-azul-escuro font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-principal">
+                class="flex-1 inline-flex items-center justify-center min-h-[44px] rounded-lg bg-azul-escuro text-white font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-principal">
                 Contato
-            </a>
-            <a href="{{ route('pre-enrollment.index') }}"
-                class="flex-[2] inline-flex items-center justify-center min-h-[44px] rounded-lg bg-azul-escuro hover:bg-azul-hover text-white font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-azul-principal">
-                Pré-matrícula
             </a>
         </div>
     </div>

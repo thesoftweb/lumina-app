@@ -37,11 +37,16 @@ class EnrollmentFormFields
                 }),
             Select::make('academic_year_id')->label('Ano letivo')
                 ->options(fn (): array => AcademicYear::query()->orderByDesc('year')->pluck('description', 'id')->all())
-                ->default(fn () => AcademicYear::query()->where('is_default', true)->value('id'))
+                ->default(fn () => self::initialAcademicYearId())
                 ->searchable()->required()->live()
                 // Turma e plano dependem do ano: trocar o ano limpa a escolha para não misturar anos
-                ->afterStateUpdated(function (callable $get, callable $set): void {
+                ->afterStateUpdated(function (callable $get, callable $set, ?Enrollment $record): void {
                     self::syncNewStudent($get, $set);
+
+                    // Só na matrícula nova: editar o ano de uma matrícula não troca a situação dela
+                    if (! $record) {
+                        $set('status', self::suggestedStatus($get('academic_year_id')));
+                    }
 
                     if (filled($get('classroom_id')) && ! Classroom::query()->forAcademicYear($get('academic_year_id'))->whereKey($get('classroom_id'))->exists()) {
                         $set('classroom_id', null);
@@ -102,6 +107,21 @@ class EnrollmentFormFields
         }
     }
 
+    /** Ano que abre marcado: o pedido pela lista de Rematrículas ou o ano padrão. */
+    private static function initialAcademicYearId(): int|string|null
+    {
+        return request()->query('academic_year_id') ?? AcademicYear::query()->where('is_default', true)->value('id');
+    }
+
+    /** "Reservada" enquanto o ano letivo não começa, como na conversão da ficha; depois, "Ativa". */
+    public static function suggestedStatus(int|string|null $academicYearId): string
+    {
+        $year = $academicYearId ? AcademicYear::query()->find($academicYearId) : null;
+        $notStarted = $year && ($year->start_at ? $year->start_at->isFuture() : $year->year > now()->year);
+
+        return ($notStarted ? EnrollmentStatus::Reserved : EnrollmentStatus::Active)->value;
+    }
+
     public static function notifyIfBlocked(ValidationException $exception): void
     {
         if (in_array(Enrollment::NEW_STUDENT_DISCOUNT_MESSAGE, $exception->errors()['data.new_student'] ?? [], true)) {
@@ -128,8 +148,15 @@ class EnrollmentFormFields
                 ->searchable()->live()->afterStateUpdated(fn (callable $set) => $set('plan_id', null))->required(),
             DatePicker::make('enrollment_date')->label('Data da matrícula')->default(today())->required(),
             Select::make('status')->label('Situação da matrícula')
-                ->options(EnrollmentStatus::class)->default(EnrollmentStatus::Active->value)->required(),
+                ->options(EnrollmentStatus::class)
+                ->default(fn (): string => self::suggestedStatus(self::initialAcademicYearId()))
+                ->helperText('Ano que ainda não começou: "Reservada". Chamada, notas e boletim só mostram matrículas "Ativas".')
+                ->required(),
             Checkbox::make('new_student')->label('Primeira matrícula do aluno')
+                // Aluno que já chega preenchido pelo endereço: calcula na abertura, sem esperar uma troca no campo
+                ->default(fn (): bool => ($student = Student::query()->find(request()->query('student_id')))
+                    && ($year = AcademicYear::query()->find(self::initialAcademicYearId()))
+                    && $student->isNewStudentIn($year))
                 ->helperText('Marcado automaticamente pelo histórico: aluno sem matrícula em ano anterior é novato e não tem desconto.')
                 ->live()
                 ->afterStateUpdated(function (callable $set, $state): void {
@@ -176,7 +203,9 @@ class EnrollmentFormFields
                 ->visible(fn (callable $get): bool => self::discountEnabled($get))
                 ->required(fn (callable $get): bool => self::discountEnabled($get)),
             Textarea::make('discount_reason')->label('Motivo do desconto')->rows(3)->columnSpanFull()
-                ->visible(fn (callable $get): bool => self::discountEnabled($get)),
+                ->visible(fn (callable $get): bool => self::discountEnabled($get))
+                // Na matrícula nova o desconto negociado precisa de motivo; as antigas sem motivo continuam editáveis
+                ->required(fn (callable $get, ?Enrollment $record): bool => ! $record && self::discountEnabled($get)),
         ];
     }
 

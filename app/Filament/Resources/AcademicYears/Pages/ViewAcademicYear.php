@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\AcademicYears\Pages;
 
 use App\Filament\Resources\AcademicYears\AcademicYearResource;
-use App\Filament\Resources\AcademicYears\Schemas\AcademicYearForm;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Services\Academic\ClassroomYearCopier;
@@ -23,12 +22,6 @@ class ViewAcademicYear extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('openPublicForm')
-                ->label('Abrir ficha pública')
-                ->icon('heroicon-o-arrow-top-right-on-square')
-                ->color('gray')
-                ->url(fn (): ?string => AcademicYearForm::publicLink($this->record), shouldOpenInNewTab: true)
-                ->visible(fn (): bool => filled(AcademicYearForm::publicLink($this->record))),
             $this->copyClassroomsAction(),
             EditAction::make(),
         ];

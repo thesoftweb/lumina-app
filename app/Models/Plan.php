@@ -56,7 +56,7 @@ class Plan extends Model
         };
     }
 
-    /** Planos sem ano letivo são os anteriores à pré-matrícula (legado) e valem como antes. */
+    /** Planos sem ano letivo são os anteriores à separação por ano (legado) e valem como antes. */
     public function scopeForAcademicYear($query, ?int $academicYearId)
     {
         return $query->where(fn ($query) => $query->whereNull('plans.academic_year_id')->orWhere('plans.academic_year_id', $academicYearId));

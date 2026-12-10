@@ -44,6 +44,23 @@ class Enrollment extends Model
 
     protected static function booted(): void
     {
+        // Vale para qualquer caminho de criação, inclusive a matrícula direta: liga ao responsável e ao ano anterior
+        static::creating(function (Enrollment $enrollment): void {
+            if (! $enrollment->academic_year_id || ! $enrollment->student_id) {
+                return;
+            }
+
+            $student = Student::query()->find($enrollment->student_id);
+            $year = AcademicYear::query()->find($enrollment->academic_year_id);
+
+            if (! $student || ! $year) {
+                return;
+            }
+
+            $enrollment->customer_id ??= $student->customer_id;
+            $enrollment->previous_enrollment_id ??= $student->previousEnrollmentBefore($year)?->getKey();
+        });
+
         // Desconto só se negocia com quem já é aluno; a regra vale ao gravar o desconto, sem mexer em matrículas antigas
         static::saving(function (Enrollment $enrollment): void {
             if (! $enrollment->isDirty(['new_student', 'use_custom_discount', 'apply_plan_discount', 'discount_type', 'discount_value'])) {
@@ -205,12 +222,6 @@ class Enrollment extends Model
     public function previousEnrollment()
     {
         return $this->belongsTo(Enrollment::class, 'previous_enrollment_id');
-    }
-
-    /** Ficha de pré-matrícula ou rematrícula que originou esta matrícula. */
-    public function preEnrollment()
-    {
-        return $this->hasOne(PreEnrollment::class);
     }
 
     public function plan()
