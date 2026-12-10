@@ -47,7 +47,13 @@ A taxa de matrícula de "Valores padrão" aparece como sugestão e pode ser nego
 ## 5. Antes das aulas
 
 Matrícula de um ano que ainda não começou nasce **"Reservada"** (vaga garantida). Mude para **"Ativa"**
-antes do primeiro dia: chamada, notas, boletim e portal só mostram matrículas ativas. Hoje é uma por vez.
+antes do primeiro dia: chamada, notas, boletim e portal só mostram matrículas ativas.
+
+Para ativar várias de uma vez, em **Matrículas**:
+
+1. Filtre pelo **Ano letivo** novo e pela **Situação** "Reservada".
+2. Marque a caixa do topo e, se houver mais de uma página, "Selecionar todos".
+3. Clique em **Ativar matrículas** e confirme. Só as reservadas mudam.
 
 ## 6. Regras
 

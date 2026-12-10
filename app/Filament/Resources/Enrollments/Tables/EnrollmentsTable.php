@@ -7,15 +7,22 @@ use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\Enrollment;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class EnrollmentsTable
 {
@@ -73,9 +80,67 @@ class EnrollmentsTable
                 EditAction::make()->label('Editar')->color('gray'),
             ])
             ->toolbarActions([
+                self::activateAction(),
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /** Antes das aulas: as vagas reservadas passam a valer na chamada, nas notas, no boletim e no portal. */
+    private static function activateAction(): BulkAction
+    {
+        return BulkAction::make('activate')
+            ->label('Ativar matrículas')
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->color('success')
+            ->visible(fn (): bool => (bool) Auth::user()?->hasAnyRole(['admin', 'secretary']))
+            ->requiresConfirmation()
+            ->modalHeading('Ativar as matrículas selecionadas?')
+            ->modalDescription(fn (Collection $records): string => self::activationSummary($records))
+            ->modalSubmitActionLabel('Ativar')
+            ->deselectRecordsAfterCompletion()
+            ->action(fn (Collection $records) => self::activate($records));
+    }
+
+    private static function activationSummary(Collection $records): string
+    {
+        $reserved = $records->where('status', EnrollmentStatus::Reserved);
+        $summary = "{$reserved->count()} de {$records->count()} selecionada(s) estão reservadas e passam para Ativa. As demais não mudam.";
+
+        $notStarted = $reserved->pluck('academicYear')->filter(fn (?AcademicYear $year): bool => (bool) $year?->start_at && Carbon::parse($year->start_at)->isAfter(today()))->unique('id');
+
+        foreach ($notStarted as $year) {
+            $summary .= " Atenção: as aulas de {$year->description} só começam em ".Carbon::parse($year->start_at)->format('d/m/Y').'.';
+        }
+
+        return $summary;
+    }
+
+    private static function activate(Collection $records): void
+    {
+        $activated = 0;
+        $failed = [];
+
+        foreach ($records->where('status', EnrollmentStatus::Reserved) as $enrollment) {
+            try {
+                $enrollment->update(['status' => EnrollmentStatus::Active]);
+                $activated++;
+            } catch (ValidationException $exception) {
+                $failed[] = "{$enrollment->student?->name}: {$exception->getMessage()}";
+            }
+        }
+
+        $skipped = $records->count() - $activated - count($failed);
+
+        Notification::make()
+            ->title("{$activated} matrícula(s) ativada(s)")
+            ->body(collect([
+                $skipped ? "{$skipped} não estavam reservadas e ficaram como estavam." : null,
+                $failed ? 'Não foi possível ativar: '.implode(' | ', $failed) : null,
+            ])->filter()->implode(' '))
+            ->status($failed ? 'warning' : 'success')
+            ->persistent((bool) $failed)
+            ->send();
     }
 }
