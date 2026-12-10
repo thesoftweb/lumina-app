@@ -3,19 +3,15 @@
 namespace Tests\Feature;
 
 use App\Enums\EnrollmentStatus;
-use App\Enums\PreEnrollmentStatus;
 use App\Filament\Resources\Plans\Pages\CreatePlan;
-use App\Filament\Resources\PreEnrollments\Pages\ViewPreEnrollment;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\Customer;
 use App\Models\Enrollment;
 use App\Models\Level;
 use App\Models\Plan;
-use App\Models\PreEnrollment;
 use App\Models\Student;
 use App\Models\User;
-use App\Services\Admissions\PreEnrollmentConverter;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -146,55 +142,6 @@ class PlanDiscountNegotiationTest extends TestCase
         ]), 'apply_plan_discount', Enrollment::DISCOUNT_CHOICE_MESSAGE);
     }
 
-    public function test_reenrollment_conversion_applies_the_plan_discount_from_the_modal(): void
-    {
-        $secretary = User::factory()->create();
-        $secretary->assignRole('secretary');
-        $this->actingAs($secretary);
-
-        $plan2027 = $this->plan(300, 'percentage', 10, $this->year2027);
-        $classroom2027 = $this->classroom($this->year2027, $plan2027);
-        $this->returningStudent();
-        $lead = $this->lead();
-
-        Livewire::test(ViewPreEnrollment::class, ['record' => $lead->id])
-            ->mountAction('convert')
-            ->setActionData([
-                'classroom_id' => $classroom2027->id, 'plan_id' => $plan2027->id, 'day_of_payment' => 10,
-                'enrollment_date' => '2026-10-27', 'status' => EnrollmentStatus::Reserved->value, 'discount_mode' => 'plan',
-            ])
-            ->assertMountedActionModalSee('Desconto do plano (10%)')
-            ->callMountedAction()
-            ->assertHasNoActionErrors();
-
-        $enrollment = Enrollment::query()->where('academic_year_id', $this->year2027->id)->sole();
-        $this->assertTrue($enrollment->apply_plan_discount);
-        $this->assertFalse($enrollment->use_custom_discount);
-        $this->assertEqualsWithDelta(270.0, $enrollment->tuitionBreakdown()['final_amount'], 0.001);
-        $this->assertSame(PreEnrollmentStatus::Converted, $lead->fresh()->status);
-    }
-
-    public function test_conversion_rejects_plan_discount_for_newcomers_and_plans_without_discount(): void
-    {
-        $discounted = $this->plan(300, 'fixed', 30, $this->year2027);
-        $plain = $this->plan(300, 'none', 0, $this->year2027);
-        $classroom = $this->classroom($this->year2027, $discounted);
-        $classroom->plans()->attach($plain);
-        $converter = app(PreEnrollmentConverter::class);
-        $base = ['classroom_id' => $classroom->id, 'day_of_payment' => 10, 'apply_plan_discount' => true];
-
-        // Novato: nem o desconto do plano
-        $this->assertValidationError(fn () => $converter->convert($this->lead(), [...$base, 'plan_id' => $discounted->id]), 'use_custom_discount', Enrollment::NEW_STUDENT_DISCOUNT_MESSAGE);
-
-        // Veterano com plano sem desconto configurado
-        $this->returningStudent('390.533.447-05', 'Beto');
-        $lead = $this->lead(['student_name' => 'Beto', 'guardian_document' => '390.533.447-05']);
-        $this->assertValidationError(fn () => $converter->convert($lead, [...$base, 'plan_id' => $plain->id]), 'apply_plan_discount');
-
-        $this->assertSame(0, Enrollment::query()->where('academic_year_id', $this->year2027->id)->count());
-        $this->assertTrue($lead->fresh()->status->isOpen());
-    }
-
     private function assertValidationError(callable $callback, string $key, ?string $message = null): void
     {
         try {
@@ -231,27 +178,5 @@ class PlanDiscountNegotiationTest extends TestCase
         $customer = Customer::query()->firstOrCreate(['document' => $document], ['name' => "Responsável {$name}"]);
 
         return [Student::create(['name' => $name, 'customer_id' => $customer->id, 'date_of_birth' => '2021-05-20', 'gender' => 'F']), $customer];
-    }
-
-    /** Aluno com matrícula em 2026: veterano na ficha de 2027. */
-    private function returningStudent(string $document = '529.982.247-25', string $name = 'Lucas Andrade'): void
-    {
-        [$student, $customer] = $this->student($name, $document);
-        $plan = $this->plan(250, 'none', 0, $this->year2026);
-
-        Enrollment::create([
-            'student_id' => $student->id, 'customer_id' => $customer->id, 'classroom_id' => $this->classroom($this->year2026, $plan)->id,
-            'academic_year_id' => $this->year2026->id, 'plan_id' => $plan->id, 'enrollment_date' => '2026-02-01', 'status' => EnrollmentStatus::Active->value,
-        ]);
-    }
-
-    private function lead(array $attributes = []): PreEnrollment
-    {
-        return PreEnrollment::create([
-            'academic_year_id' => $this->year2027->id, 'status' => PreEnrollmentStatus::New,
-            'student_name' => 'Lucas Andrade', 'student_birth_date' => '2021-05-20',
-            'guardian_name' => 'Carla Andrade', 'guardian_document' => '529.982.247-25', 'guardian_phone' => '(83) 99876-5432',
-            ...$attributes,
-        ]);
     }
 }

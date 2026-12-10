@@ -23,8 +23,9 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Valores padrão do ano: livros, fardamento, material e taxas que as famílias perguntam. Só informativo:
- * entram no guia do aluno e, depois, nas respostas do assistente. Não geram cobrança.
+ * Valores padrão do ano: taxa de matrícula, livros, fardamento, material e outras taxas. Entram no guia do
+ * aluno e, depois, nas respostas do assistente. Nada é cobrado daqui; a taxa de matrícula é o valor sugerido
+ * (fixo para novato) em "Gerar Fatura de Matrícula".
  */
 class SchoolItemsRelationManager extends RelationManager
 {
@@ -110,6 +111,6 @@ class SchoolItemsRelationManager extends RelationManager
                 DeleteAction::make(),
             ])
             ->emptyStateHeading('Nenhum valor padrão')
-            ->emptyStateDescription('Cadastre os valores de livros, fardamento, material e taxas deste ano. Eles aparecem no guia do aluno.');
+            ->emptyStateDescription('Cadastre a taxa de matrícula e os valores de livros, fardamento, material e taxas deste ano. Eles aparecem no guia do aluno.');
     }
 }

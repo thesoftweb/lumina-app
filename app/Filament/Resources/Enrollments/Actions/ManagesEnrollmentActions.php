@@ -105,7 +105,7 @@ trait ManagesEnrollmentActions
             ->label('Gerar Fatura de Matrícula')
             ->icon('heroicon-o-document-text')
             ->schema([
-                // Novato paga a taxa configurada na vaga; na rematrícula ela é só a sugestão
+                // Novato paga a taxa de "Valores padrão" do ano; na rematrícula ela é só a sugestão
                 TextInput::make('enrollment_amount')
                     ->label('Valor da Matrícula')
                     ->numeric()
@@ -114,7 +114,7 @@ trait ManagesEnrollmentActions
                     ->default(fn (): ?float => app(EnrollmentFee::class)->configured($this->record))
                     ->readOnly(fn (): bool => app(EnrollmentFee::class)->isFixed($this->record))
                     ->helperText(fn (): string => app(EnrollmentFee::class)->isFixed($this->record)
-                        ? 'Taxa configurada na vaga do ano letivo. Aluno novato não tem desconto.'
+                        ? 'Taxa cadastrada em Valores padrão do ano letivo. Aluno novato não tem desconto.'
                         : 'Informe o valor da taxa de matrícula'),
                 Checkbox::make('generate_invoice')
                     ->label('Gerar fatura')
