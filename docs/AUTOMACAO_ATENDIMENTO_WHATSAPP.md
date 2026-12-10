@@ -599,9 +599,11 @@ envia e recebe mensagens no número de teste.
 
 ### Fase 1: cadastros de conhecimento (2 a 3 dias)
 
-- [ ] Migrations: `school_items`, `knowledge_items`, `assistant_documents`, `assistant_settings`
-- [ ] Aba "Valores padrão" no Ano letivo
-- [ ] Base de conhecimento, Documentos e Configurações no menu Assistente
+- [x] Migrations: `school_items`, `knowledge_items`, `assistant_documents` (`feat/kit-e-cadastros-assistente`)
+- [x] Aba "Valores padrão" no Ano letivo
+- [x] Base de conhecimento e Documentos para envio, no grupo **Atendimento** do menu
+- [ ] Configurações do assistente (`assistant_settings`): ficaram para a Fase 3, quando o assistente
+      existir e usar essas opções
 - [ ] A secretaria cadastra o conteúdo inicial: valores de livros e fardamento 2027, as ~30 dúvidas mais
       comuns, lista de material por série, calendário
 
@@ -614,10 +616,13 @@ Não depende do WhatsApp nem do assistente e pode vir logo depois da Fase 1, por
 2027 confirmadas esperando os documentos. Detalhes na seção 16.
 
 - [ ] Revisão jurídica do contrato antes do envio em massa (seção 16.8)
-- [ ] PDF do guia do aluno e do contrato gerados no servidor (dompdf, já instalado)
-- [ ] Modelo do kit no Ano letivo, com prévia
+- [x] PDF do guia do aluno gerado no servidor (dompdf)
+- [ ] PDF do contrato gerado no servidor (hoje o kit abre o contrato para imprimir ou salvar pelo navegador)
+- [x] Textos do kit no Ano letivo (seção "Kit da matrícula"), com variáveis
+- [ ] Prévia do guia no Ano letivo, sem escolher uma matrícula
 - [ ] Provedor de e-mail com o domínio da escola verificado (SPF, DKIM, DMARC) e envio em fila com anexos
-- [ ] Ações "Baixar kit" e "Enviar kit" na matrícula, envio em lote e registro do envio
+- [x] Ação "Kit da matrícula" na matrícula: abrir e baixar o guia, o contrato e os documentos da série
+- [ ] "Enviar kit" na matrícula, envio em lote e registro do envio
 - [ ] Lista de responsáveis sem e-mail e ajuste do e-mail na conversão da ficha (seção 16.5)
 
 **Pronto quando:** as rematrículas de 2027 já feitas recebem o kit por e-mail, e a matrícula mostra quando

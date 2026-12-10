@@ -1,11 +1,13 @@
 <?php
 
 use App\Filament\Resources\AcademicYears\AcademicYearResource;
+use App\Filament\Resources\AssistantDocuments\AssistantDocumentResource;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\IssuedDocuments\IssuedDocumentResource;
+use App\Filament\Resources\KnowledgeItems\KnowledgeItemResource;
 use App\Filament\Resources\Levels\LevelResource;
 use App\Filament\Resources\Plans\PlanResource;
 use App\Filament\Resources\PreEnrollments\PreEnrollmentResource;
@@ -48,6 +50,8 @@ return [
         TermResource::class => $office,
         LevelResource::class => $office,
         SubjectResource::class => $office,
+        KnowledgeItemResource::class => $office,
+        AssistantDocumentResource::class => $office,
 
         // Direção: preços, contas a pagar, dados da empresa e usuários
         PlanResource::class => $adminOnly,

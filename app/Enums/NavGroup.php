@@ -15,6 +15,7 @@ enum NavGroup: string implements HasLabel
     case Finance = 'Financeiro';
     case Registry = 'Cadastros';
     case Documents = 'Documentos';
+    case Service = 'Atendimento';
     case Settings = 'Configurações';
     case Admin = 'Administração';
 

@@ -12,6 +12,7 @@ Grupos e ordem definidos em `app/Enums/NavGroup.php` (a ordem dos `case` é a or
 | Financeiro | Faturas, Planos e mensalidades, Eventos e contribuições |
 | Cadastros | Clientes, Professores, Fornecedores |
 | Documentos | Documentos emitidos |
+| Atendimento | Base de conhecimento, Documentos para envio |
 | Configurações | Empresa, Ano letivo, Bimestres, Níveis, Disciplinas |
 | Administração | Usuários |
 
@@ -43,6 +44,7 @@ O sistema tem três papéis, criados pelo `RolePermissionSeeder`. Quem tinha o a
 | Ano letivo, Bimestres, Níveis, Disciplinas | total | ver, cadastrar, editar | — |
 | Eventos e contribuições | total | ver, cadastrar, editar | ver os das suas turmas |
 | Agendas | total | ver, cadastrar, editar | — |
+| Base de conhecimento, Documentos para envio, Valores padrão do ano | total | ver, cadastrar, editar | — |
 | Documentos emitidos (declarações, recibos) | emitir, reimprimir, cancelar | emitir, reimprimir | — |
 | Frequência, diário de classe, planos de aula, notas | total, inclusive corrigir | só consulta | lança e edita os próprios |
 | Boletins | todos | todos | das suas turmas |

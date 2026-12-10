@@ -3,13 +3,16 @@
 namespace App\Filament\Resources\AcademicYears\Schemas;
 
 use App\Models\AcademicYear;
+use App\Services\Admissions\EnrollmentKit;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\HtmlString;
 
 class AcademicYearForm
 {
@@ -61,7 +64,37 @@ class AcademicYearForm
                             ->visible(fn (?AcademicYear $record): bool => filled(self::publicLink($record)))
                             ->columnSpanFull(),
                     ]),
+                Section::make('Kit da matrícula')
+                    ->description('Textos do guia do aluno, gerado em PDF na matrícula (Documentos e cobranças › Kit da matrícula). O guia também traz a turma, a mensalidade, os valores padrão da série e os documentos marcados "no kit".')
+                    ->icon('heroicon-o-gift-top')
+                    ->columnSpanFull()
+                    ->collapsible()
+                    ->schema([
+                        RichEditor::make('kit_welcome')->label('Boas-vindas')
+                            ->toolbarButtons(self::KIT_TOOLBAR)
+                            ->placeholder('Olá, {responsavel}! Que alegria ter {aluno} conosco em {ano}...')
+                            ->helperText(self::variablesHelp()),
+                        RichEditor::make('kit_routine')->label('Rotina escolar')
+                            ->toolbarButtons(self::KIT_TOOLBAR)
+                            ->placeholder('Horários de entrada e saída, uniforme, lanche, agenda, primeiro dia de aula...')
+                            ->helperText('Aparece na seção "Rotina escolar" do guia. Aceita as mesmas variáveis.'),
+                    ]),
             ]);
+    }
+
+    /** Formatação simples, que o PDF do guia (dompdf) mostra do mesmo jeito. */
+    private const KIT_TOOLBAR = [
+        ['bold', 'italic', 'underline'],
+        ['h2', 'h3'],
+        ['bulletList', 'orderedList'],
+        ['undo', 'redo'],
+    ];
+
+    private static function variablesHelp(): HtmlString
+    {
+        return new HtmlString('Variáveis trocadas pelos dados de cada matrícula: '.collect(EnrollmentKit::VARIABLES)
+            ->map(fn (string $meaning, string $variable): string => '<code>'.e($variable).'</code> ('.e($meaning).')')
+            ->implode(', ').'.');
     }
 
     /** Endereço da ficha pública do ano (a rota é registrada pelo módulo público de pré-matrícula). */
