@@ -99,16 +99,11 @@ ASSISTANT_DRY_RUN=true            # true = gera e registra as mensagens, mas nã
 
 ### 3.1 Pré-requisito: agendador
 
-No Laravel 12, com o `bootstrap/app.php` atual, o arquivo `app/Console/Kernel.php` **não é carregado**.
-Os agendamentos `asaas:sync-customers`, `asaas:generate-charges` e `asaas:sync-payments`, que estão nele,
-provavelmente não rodam. Só roda o `asaas:reconcile`, que está em `routes/console.php`.
+Os agendamentos ficam em `routes/console.php`. Hoje há só o `asaas:reconcile`; a geração de cobranças é
+manual. O `app/Console/Kernel.php`, que não era carregado, foi removido em 10/12/2026.
 
-Antes da Fase 2, faça duas coisas:
-
-1. Rode `php artisan schedule:list` no servidor para confirmar.
-2. Leve para `routes/console.php` os agendamentos que ainda forem necessários.
-
-Os agendamentos novos deste plano ficam em `routes/console.php`.
+Antes da Fase 2, confira no Forge se o cron do `schedule:run` está ativo (Scheduler) e rode
+`php artisan schedule:list` no servidor.
 
 ---
 
@@ -950,12 +945,10 @@ A secretaria corrige o cadastro, e o sistema sincroniza com o Asaas na hora.
 1. **Multa e juros:** resolver a pendência de `pendencias.md` (juros de 6% ao mês acima do limite legal e
    contrato sem cláusula de encargos). A régua mostra o valor atualizado para todas as famílias, várias
    vezes.
-2. **Celular no Asaas:** `AsaasService::buildCustomerPayload()` envia o telefone do responsável no campo
-   `phone`, que no Asaas é o telefone fixo. SMS e WhatsApp do Asaas usam `mobilePhone`, que hoje não é
-   enviado. Na prática, só o e-mail deve estar chegando. Enviar `mobilePhone` quando o número for celular.
-3. **Sincronização de clientes:** `asaas:sync-customers` está agendado em `app/Console/Kernel.php`, que
-   não é carregado (item 3.1). Hoje o cadastro só é atualizado no Asaas quando uma cobrança nova é criada.
-   Levar o agendamento para `routes/console.php` e sincronizar também ao salvar o responsável.
+2. **Celular no Asaas:** corrigido em 10/12/2026 (o celular vai em `mobilePhone`). Falta reenviar os
+   cadastros existentes (`pendencias.md`, item 3).
+3. **Sincronização de clientes:** cada cobrança gerada atualiza o responsável. Para a régua, avaliar também
+   sincronizar ao salvar o cadastro.
 4. Conferir na conta do Asaas quais notificações estão ligadas e em quais dias, e ajustar o início da
    régua para não coincidir.
 
