@@ -7,9 +7,15 @@ use App\Models\Enrollment;
 use App\Models\Invoice;
 use App\Services\AgendaService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class PortalController extends Controller
 {
+    /** O portal entra só com o CPF: limita as tentativas erradas para impedir que testem CPFs em sequência. */
+    private const MAX_FAILED_ATTEMPTS = 10;
+
+    private const LOCKOUT_SECONDS = 900;
+
     public function login()
     {
         return view('portal.login');
@@ -24,6 +30,14 @@ class PortalController extends Controller
             'document.min' => 'O documento deve ter pelo menos 11 caracteres.',
         ]);
 
+        $attempts = 'portal-access:'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($attempts, self::MAX_FAILED_ATTEMPTS)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($attempts) / 60);
+
+            return back()->withErrors(['document' => "Muitas tentativas. Aguarde {$minutes} minuto(s) e tente de novo."])->withInput();
+        }
+
         // Remove formatting from document
         // $document = preg_replace('/\D/', '', $request->document);
 
@@ -31,6 +45,8 @@ class PortalController extends Controller
         $customer = Customer::where('document', $request->document)->first();
 
         if (!$customer) {
+            RateLimiter::hit($attempts, self::LOCKOUT_SECONDS);
+
             return back()->withErrors(['document' => 'Nenhum cadastro foi localizado com o Documento informado.'])->withInput();
         }
 
@@ -40,6 +56,8 @@ class PortalController extends Controller
         })->get();
 
         if ($enrollments->isEmpty()) {
+            RateLimiter::hit($attempts, self::LOCKOUT_SECONDS);
+
             return back()->withErrors(['document' => 'Nenhuma matrícula foi localizada para este documento.'])->withInput();
         }
 

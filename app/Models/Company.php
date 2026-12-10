@@ -78,6 +78,20 @@ class Company extends Model
         return $user?->company ?? (static::count() === 1 ? static::first() : null);
     }
 
+    /** Conversa no WhatsApp com o telefone da instituição; sem telefone completo, não há link. */
+    public function whatsAppUrl(?string $message = null): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $this->phone);
+
+        if (strlen($digits) < 10) {
+            return null;
+        }
+
+        $digits = strlen($digits) <= 11 ? '55'.$digits : $digits;
+
+        return 'https://wa.me/'.$digits.($message ? '?text='.rawurlencode($message) : '');
+    }
+
     public function city()
     {
         return $this->belongsTo(City::class);

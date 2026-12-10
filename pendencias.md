@@ -70,8 +70,8 @@ CPFs em sequência, já que não há limite de tentativas.
 - Código de acesso enviado por WhatsApp ou e-mail. Depende de envio automático.
 - Senha do responsável criada no primeiro acesso, com recuperação por e-mail.
 
-O mínimo imediato, independente da opção, é limitar as tentativas de acesso (`throttle` na rota
-`portal.access`).
+**Feito em 10/12/2026:** limite de 10 tentativas erradas a cada 15 minutos por endereço de rede. Reduz o
+teste de CPFs em sequência, mas **não resolve** o item: quem já sabe o CPF continua entrando.
 
 ### 3. Débito técnico: celular do responsável não chega ao Asaas
 
@@ -158,9 +158,10 @@ matrícula nova do aluno antigo, e a tela **Rematrículas** lista quem falta (`d
       cobrança de eventos lê esse campo.
 - [ ] A tela Rematrículas não registra contatos nem "não vai continuar" (previsto no atendimento por
       WhatsApp).
-- [ ] Página inicial: o formulário de contato **não envia nada** (só mostra "Mensagem enviada") e o telefone
-      do rodapé parece de exemplo ((11) 3456-7890). Sem a pré-matrícula, o site ficou sem um canal que
-      funcione além do e-mail.
+- [x] Página inicial (10/12/2026): o formulário que não enviava nada deu lugar ao botão de WhatsApp, com o
+      telefone de Empresa › Dados da instituição.
+- [ ] Página inicial: o CEP exibido (58303-666) difere do cadastro da instituição (58302-666). Conferir qual
+      é o certo.
 
 ### 6. Contrato de matrícula com cláusula de suspensão por inadimplência
 
