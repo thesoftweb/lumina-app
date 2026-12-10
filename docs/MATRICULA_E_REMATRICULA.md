@@ -16,6 +16,7 @@ Aluno antigo:  Rematrículas ──► Rematricular (já vem preenchido) ──�
 2. **Turmas e planos** do ano novo. No ano letivo, "Copiar turmas de outro ano".
 3. **Valores padrão** do ano: taxa de matrícula, livros, fardamento e taxas, por nível e série.
 4. **Kit da matrícula** (textos) e **Documentos para envio** (lista de material, calendário).
+5. **Contrato:** em Configurações › Empresa › Documentos, revisar as cláusulas antes de imprimir os do ano.
 
 ## 2. Aluno novo
 
@@ -30,9 +31,12 @@ O sistema marca "Primeira matrícula do aluno". Novato **não tem desconto**, e 
 
 1. **Acadêmico › Rematrículas** mostra quem estudou no ano atual e ainda não tem matrícula no ano novo.
 2. **WhatsApp** abre a conversa com o responsável, com a mensagem pronta. Nada é enviado sozinho.
-3. Quando a família confirmar, **Rematricular** abre a matrícula com o aluno e o ano preenchidos.
-4. Escolher turma, plano, vencimento e, se houver, o desconto: o do plano ou um negociado (com motivo).
-5. Ao salvar, o aluno sai da lista e a matrícula fica ligada à do ano anterior.
+3. **Registrar contato** anota por onde falou, como ficou e quando retornar. A mesma janela mostra o
+   histórico. O filtro **Situação** separa quem está sem contato, quem precisa de retorno e quem não vai
+   continuar (este sai da lista "Em aberto").
+4. Quando a família confirmar, **Rematricular** abre a matrícula com o aluno e o ano preenchidos.
+5. Escolher turma, plano, vencimento e, se houver, o desconto: o do plano ou um negociado (com motivo).
+6. Ao salvar, o aluno sai da lista e a matrícula fica ligada à do ano anterior.
 
 A taxa de matrícula de "Valores padrão" aparece como sugestão e pode ser negociada.
 

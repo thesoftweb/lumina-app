@@ -173,6 +173,47 @@ class ReenrollmentTest extends TestCase
             ->assertSchemaStateSet(['new_student' => true, 'use_custom_discount' => false]);
     }
 
+    public function test_contacts_are_registered_and_whoever_will_not_return_leaves_the_open_list(): void
+    {
+        $lucas = $this->enroll($this->student('Lucas', '529.982.247-25'), $this->year2026, $this->classroom2026);
+        $marina = $this->enroll($this->student('Marina', '096.234.214-94'), $this->year2026, $this->classroom2026);
+
+        $page = Livewire::test(Reenrollments::class)
+            ->callTableAction('contact', $lucas, ['channel' => 'phone', 'outcome' => 'talking', 'next_contact_at' => '2026-12-15', 'notes' => 'Vai conversar em casa'])
+            ->assertHasNoTableActionErrors()
+            ->assertNotified('Contato registrado');
+
+        // Desistência exige o motivo
+        $page->callTableAction('contact', $marina, ['channel' => 'whatsapp', 'outcome' => 'declined'])
+            ->assertHasTableActionErrors(['notes' => 'required']);
+
+        Livewire::test(Reenrollments::class)
+            ->callTableAction('contact', $marina, ['channel' => 'whatsapp', 'outcome' => 'declined', 'notes' => 'Mudança de cidade']);
+
+        Livewire::test(Reenrollments::class)
+            ->assertCanSeeTableRecords([$lucas])
+            ->assertCanNotSeeTableRecords([$marina])
+            ->assertSee('Em conversa')
+            ->assertSee('15/12/2026')
+            ->filterTable('situation', 'declined')
+            ->assertCanSeeTableRecords([$marina])
+            ->assertCanNotSeeTableRecords([$lucas])
+            ->filterTable('situation', 'due')
+            ->assertCanNotSeeTableRecords([$lucas, $marina]);
+
+        $this->travel(6)->days();
+
+        Livewire::test(Reenrollments::class)
+            ->filterTable('situation', 'due')
+            ->assertCanSeeTableRecords([$lucas])
+            ->mountTableAction('contact', $lucas)
+            ->assertMountedActionModalSee('Vai conversar em casa');
+
+        $this->assertDatabaseHas('reenrollment_contacts', [
+            'enrollment_id' => $marina->id, 'academic_year_id' => $this->year2027->id, 'outcome' => 'declined', 'notes' => 'Mudança de cidade',
+        ]);
+    }
+
     private function fee(float $amount, array $attributes = []): SchoolItem
     {
         return SchoolItem::create([

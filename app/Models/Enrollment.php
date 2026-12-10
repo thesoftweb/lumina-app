@@ -224,6 +224,12 @@ class Enrollment extends Model
         return $this->belongsTo(Enrollment::class, 'previous_enrollment_id');
     }
 
+    /** Contatos sobre a rematrícula deste aluno, do mais recente para o mais antigo. */
+    public function reenrollmentContacts()
+    {
+        return $this->hasMany(ReenrollmentContact::class)->latest('id');
+    }
+
     public function plan()
     {
         return $this->belongsTo(Plan::class);
