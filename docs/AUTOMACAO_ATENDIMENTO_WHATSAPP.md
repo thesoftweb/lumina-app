@@ -1,4 +1,4 @@
-# Atendimento automatizado por WhatsApp: rematrícula, dúvidas e novatos
+# Atendimento automatizado por WhatsApp: rematrícula, dúvidas, novatos, comunicados e cobrança
 
 **Data:** 10/12/2026
 **Situação:** plano de implantação (nada implementado ainda)
@@ -22,6 +22,12 @@ roda na VPS, e registra tudo no próprio sistema.
 3. **Novatos:** quando chega uma ficha nova pela pré-matrícula pública, o assistente faz o primeiro
    contato em minutos. Ele tira dúvidas e encaminha a visita ou a matrícula para a secretaria. Quem manda
    mensagem sem ter ficha recebe as respostas e o link da ficha pública.
+4. **Comunicados:** avisos para a escola toda, séries, turmas ou alunos, pelos grupos das turmas e/ou por
+   mensagem individual. O sistema acompanha entrega e leitura e grava as respostas de autorização e
+   ciência (seção 15).
+5. **Cobrança de inadimplentes:** régua pelo WhatsApp que começa depois dos lembretes do Asaas. O
+   assistente conversa com a família, registra a promessa de pagamento e passa a negociação para a
+   secretaria (seção 15).
 
 **Resultado esperado:** toda conversa fica registrada na ficha (`pre_enrollment_contacts` e transcrição
 completa), e a situação do funil é atualizada. A secretaria acompanha pelo painel, assume a conversa
@@ -271,8 +277,9 @@ da API, o que deixa as chamadas repetidas mais baratas.
    - resumo dos contatos anteriores
 7. **Histórico da conversa:** as mensagens de `whatsapp_messages`, como turnos de usuário e assistente.
 
-**Nunca vão para a API:** CPF, endereço, dados de saúde e necessidades especiais, dívidas, nem dados de
-outras famílias.
+**Nunca vão para a API:** CPF, endereço, dados de saúde e necessidades especiais, nem dados de outras
+famílias. Dívidas só vão na conversa de cobrança (seção 15.4), e só o mês de referência, o vencimento e o
+valor de cada fatura.
 
 ---
 
@@ -434,6 +441,7 @@ Página **Assistente › Configurações**:
 - `id`
 - `phone`, único e normalizado com DDI, mais o índice nos últimos 8 dígitos
 - `pre_enrollment_id` (nulo)
+- `customer_id` (nulo): responsável já cadastrado, usado por comunicados e cobrança (seção 15)
 - `status`
 - `paused_at`, `handoff_at`, `handoff_reason`
 - `last_inbound_at`, `last_outbound_at`
@@ -603,6 +611,8 @@ completo.
 - [ ] `EvolutionClient`, `PhoneMatcher`, `EvolutionWebhookController` (fora do CSRF, com token)
 - [ ] Mensagem enviada pela secretaria pelo celular pausa a conversa
 - [ ] Aba "Conversa" na ficha, botões de pausar e retomar, "Enviar mensagem" pelo painel
+- [ ] Já nascer como central de mensagens (seção 15.1): conversa ligada também ao responsável cadastrado
+      e todo envio passando pela fila única `outbound_messages`, mesmo que só a rematrícula use no começo
 
 **Pronto quando:** as mensagens trocadas manualmente com um número de teste aparecem na ficha certa,
 inclusive com o número sem o 9º dígito, e não há duplicidade quando a Evolution reenvia o webhook.
@@ -664,6 +674,40 @@ Sem controle de estoque.
 - **Correção no caminho:** `EventService::initializePayment` passa o id da cobrança (texto) para
   `getPixQrCode()`, que espera uma `Invoice`. No código dos pedidos, buscar o PIX pela fatura.
 
+### Fase 7: comunicados (1 a 2 semanas)
+
+Depende das Fases 2 e 3. Detalhes na seção 15.2.
+
+- [ ] Migrations: `announcements`, `announcement_recipients`, `whatsapp_groups`, `outbound_messages`
+- [ ] Importar os grupos em que o número da escola está e ligar cada grupo à turma no painel
+- [ ] Cadastro do comunicado: público, canal, anexo, agendamento, aprovação e publicação na agenda
+      (`Schedule`)
+- [ ] Envio individual pela fila, com ritmo controlado e mensagem personalizada; uma mensagem por família
+- [ ] Status de entrega e leitura pelo webhook `MESSAGES_UPDATE`
+- [ ] Comunicado com resposta (autorizar/ciente) e reenvio só para quem não respondeu
+- [ ] Comunicado com pagamento usando o fluxo de evento (`EventService`)
+- [ ] Piloto: um comunicado para uma turma, depois uma série, depois a escola
+
+**Pronto quando:** um comunicado para a escola toda sai pelos grupos e individualmente sem duplicar
+família, e o painel mostra entregue, lida e respondida por família.
+
+### Fase 8: cobrança de inadimplentes (1 a 2 semanas + piloto)
+
+Depende das Fases 2 e 3 e dos pré-requisitos da seção 15.3. Detalhes nas seções 15.3 e 15.4.
+
+- [ ] Régua configurável (Empresa › Cobrança), começando depois dos lembretes do Asaas
+- [ ] Comando agendado que monta a fila do dia a partir de `OverdueDebt`, conferindo antes de cada envio
+      se a fatura continua aberta e se há promessa em vigor
+- [ ] Mensagem a partir de `CollectionMessage` (modelo, link e PIX já existentes)
+- [ ] Ferramentas do assistente de cobrança (seção 15.4) e registro em `CollectionContact`
+      (`automated = true`)
+- [ ] Lista "Cadastro incompleto para cobrança" na tela de Inadimplência
+- [ ] Piloto: uma semana em modo teste revisada pela secretaria, depois 5 famílias por dia, depois a
+      régua inteira
+
+**Pronto quando:** nenhuma família recebe cobrança de fatura já paga, nenhuma recebe a mesma mensagem do
+Asaas e da régua no mesmo período, e as promessas e transferências aparecem na tela de Inadimplência.
+
 ---
 
 ## 12. Decisões pendentes
@@ -675,6 +719,10 @@ Sem controle de estoque.
 | 3 | Formas de pagamento na Fase 6 | PIX + cartão parcelado para o kit de livros |
 | 4 | O número do WhatsApp: o atual da secretaria ou um novo? | O atual (já aquecido). A secretaria continua usando no celular, e o assistente pausa quando ela responde |
 | 5 | Quem recebe os avisos de transferência | Usuários com perfil de secretaria |
+| 6 | Em que dia de atraso a régua do WhatsApp começa | 7 dias, depois dos lembretes do Asaas; segunda mensagem aos 14 e transferência aos 25 |
+| 7 | Prazo máximo de promessa que o assistente pode aceitar sozinho | 10 dias e nunca depois do próximo vencimento; acima disso, secretaria |
+| 8 | Segundo número só para comunicados em massa | Sim, se os comunicados individuais passarem de ~100 famílias por envio |
+| 9 | Quem aprova comunicados | Direção ou coordenação; a secretaria escreve |
 
 ---
 
@@ -698,6 +746,15 @@ Sem controle de estoque.
   um limite de gasto no Console da Anthropic.
 - **Assistente fora do ar:** se a API, a Evolution ou a fila falharem, as mensagens continuam gravadas
   pelo webhook, a conversa vai para a secretaria e o número continua funcionando normalmente no celular.
+- **Cobrança:**
+  - Nunca em grupo nem na presença de terceiros: expor a dívida é vedado pelo Código de Defesa do
+    Consumidor (art. 42).
+  - Só em horário comercial, com frequência limitada e sem ameaça.
+  - Os encargos mostrados precisam estar dentro da lei e do contrato (pendência de multa e juros, seção
+    15.3).
+- **Comunicados em massa:** concentram o risco de bloqueio no número que também atende e cobra. Usar os
+  grupos para avisos gerais, personalizar as mensagens individuais e considerar um segundo número
+  (instância separada na Evolution) para os envios em massa.
 
 ---
 
@@ -716,4 +773,221 @@ Sem controle de estoque.
   - % de conversas resolvidas sem a secretaria
   - transferências por motivo
   - perguntas sem resposta por semana (deve cair conforme a base cresce)
+- **Comunicados:** % entregue, % lida, % que respondeu (nos que pedem resposta), tempo até a resposta.
+- **Cobrança:**
+  - valor recuperado em até 7 dias após a mensagem da régua
+  - promessas cumpridas e não cumpridas
+  - transferências para a secretaria
+  - famílias que saíram da lista de cadastro incompleto
 - **Custo:** custo por conversa e custo por rematrícula confirmada.
+
+---
+
+## 15. Central de mensagens: comunicados e cobrança
+
+Os comunicados e a cobrança usam os mesmos recursos da rematrícula: Evolution, webhook, conversas,
+assistente, base de conhecimento e registro. Para isso, o que foi desenhado para a rematrícula vira uma
+**central de mensagens** comum.
+
+```
+                    ┌─────────────── Central de mensagens ────────────────┐
+ Rematrícula  ─┐    │ Público (turma, série, escola, inadimplentes…)       │
+ Comunicados  ─┼──▶ │ Fila de envio com ritmo, horário e opt-out           │──▶ Evolution ──▶ WhatsApp
+ Cobrança     ─┘    │ Modelos com variáveis ({responsavel}, {aluno}…)      │
+                    │ Webhook → conversa → assistente responde             │
+                    │ Registro: mensagens, entregue/lida, resultado        │
+                    └──────────────────────────────────────────────────────┘
+```
+
+### 15.1 O que muda na base
+
+- **Conversa ligada ao responsável:** `whatsapp_conversations.customer_id`, além da ficha de
+  pré-matrícula. Comunicados e cobrança são para famílias que já estudam na escola (`customer.phone`).
+- **Fila única de envio (`outbound_messages`):** todo envio passa por ela: rematrícula, novato,
+  comunicado e cobrança. A fila aplica:
+  - ritmo (ex.: uma mensagem a cada 20 a 40 segundos, máximo por hora configurável)
+  - horário comercial
+  - opt-out por categoria
+  - não duplicar
+  - prioridade: resposta a quem escreveu > cobrança > rematrícula > comunicado em massa
+- **Contexto do assistente por família:** as regras e a base de conhecimento são as mesmas. Quem tem
+  fatura vencida recebe os dados e as ferramentas de cobrança; quem recebeu um comunicado recente tem esse
+  comunicado no contexto.
+- **Modelos com variáveis:** o padrão do `CollectionMessage` (`{responsavel}`, `{escola}`…) é
+  generalizado e ganha `{aluno}`, `{turma}` e `{serie}`.
+- **Opt-out por categoria:**
+
+  | Categoria | Quem pode sair | O que acontece |
+  | --- | --- | --- |
+  | Comunicados opcionais | A família | Para de receber |
+  | Comunicados obrigatórios | Ninguém | Continuam chegando |
+  | Cobrança pelo WhatsApp | A família | Para pelo WhatsApp e a secretaria cobra por outro canal |
+
+**`outbound_messages`:**
+
+- `id`
+- `category`: reenrollment, new_lead, announcement ou collection
+- `whatsapp_conversation_id` ou `whatsapp_group_id`
+- `body`, `assistant_document_id` (nulo)
+- `source_type` / `source_id`: ficha, comunicado ou fatura de origem
+- `priority`
+- `scheduled_at`, `sent_at`
+- `status`: queued, sent, failed, canceled ou dry_run
+- `error`
+- timestamps
+
+### 15.2 Comunicados
+
+**Cadastro (Comunicação › Comunicados):**
+
+- título, texto com variáveis e anexo opcional (documentos do assistente)
+- **público:**
+  - escola toda
+  - níveis ou séries
+  - turmas
+  - alunos específicos
+  - filtros prontos: "rematrícula pendente", "não leu o comunicado X"
+- **canal:** grupos das turmas, individual, ou os dois. Em "os dois", o individual vai só para quem não
+  está no grupo da turma.
+- **obrigatório ou opcional:** define se o opt-out vale para ele
+- **envio:** na hora ou agendado
+- **fluxo:** rascunho → aprovado → enviando → enviado
+- **pede resposta?:** nenhuma, ciência ("responda OK") ou autorização ("responda SIM ou NÃO")
+- **cobrança de evento:** ligação opcional a um evento com pagamento (`EventService`)
+- **portal da família:** publicação opcional na agenda que já existe (`Schedule`)
+
+**Grupos (Comunicação › Grupos):**
+
+- Os grupos das turmas **já existem** (confirmado pela escola, 10/12/2026). O sistema importa da Evolution
+  os grupos em que o número da escola está, e a secretaria liga cada grupo a uma turma.
+- O número da escola precisa estar em cada grupo. Se o grupo só deixa administradores enviarem, ele
+  precisa ser administrador.
+- **Não criar grupos nem adicionar pessoas pela API.** É forte motivo de bloqueio.
+- O assistente **nunca responde dentro de grupos**. As mensagens de grupo recebidas pelo webhook são
+  ignoradas.
+- No grupo não há confirmação de leitura por família. Quem precisa de acompanhamento por família usa o
+  envio individual.
+
+**Envio individual:**
+
+- O público vira uma lista de responsáveis a partir das matrículas ativas do ano.
+- Família com mais de um filho no público recebe uma mensagem só, citando todos.
+- Toda mensagem é personalizada com as variáveis, nunca um texto idêntico para todos.
+- Para a escola toda, a fila leva algumas horas. Avisos gerais vão pelo grupo. O individual fica para o
+  que é direcionado ou precisa de resposta.
+
+**Acompanhamento:**
+
+- O webhook `MESSAGES_UPDATE` da Evolution atualiza entregue e lida por família. A leitura só aparece
+  para quem não desativou a confirmação de leitura.
+- Resposta de ciência ou autorização: o assistente entende a resposta (inclusive "pode sim", "autorizo")
+  e grava. Resposta ambígua fica para a secretaria.
+- O painel do comunicado mostra cada família: entregue, lida, respondeu (e o quê). Botão "reenviar só
+  para quem não respondeu".
+- Pergunta sobre o comunicado: o mesmo assistente responde, com o comunicado no contexto e a base de
+  conhecimento.
+
+**`announcements`:**
+
+- `id`
+- `title`, `body`
+- `assistant_document_id` (nulo)
+- `audience` (json: escola, níveis, turmas, alunos, filtros)
+- `channel`: groups, individual ou both
+- `mandatory` (boolean)
+- `response_type`: none, acknowledge ou authorize
+- `event_id` (nulo)
+- `publish_to_schedule` (boolean)
+- `scheduled_at`
+- `status`
+- `created_by`, `approved_by`, `approved_at`
+- timestamps
+
+**`announcement_recipients`:**
+
+- `id`
+- `announcement_id`
+- `customer_id`
+- `student_ids` (json)
+- `outbound_message_id`
+- `delivered_at`, `read_at`
+- `response`: yes, no ou ack (nulo)
+- `responded_at`
+- timestamps
+
+**`whatsapp_groups`:**
+
+- `id`
+- `group_jid`, único
+- `name`
+- `classroom_id` (nulo)
+- `is_admin` (boolean)
+- `is_active`
+- timestamps
+
+### 15.3 Cobrança: divisão com o Asaas e pré-requisitos
+
+O Asaas **já envia notificações** de vencimento e atraso quando o cadastro do responsável está completo
+(informado pela escola, 10/12/2026). A régua do WhatsApp **não repete** esses lembretes:
+
+| Quem | Quando | O quê |
+| --- | --- | --- |
+| Asaas | Antes do vencimento, no dia e nos primeiros dias de atraso, conforme a configuração da conta | Lembretes automáticos por e-mail, SMS ou WhatsApp |
+| Régua do sistema | 7 dias de atraso | Mensagem com o valor atualizado, link e PIX (`CollectionMessage`) |
+| Régua do sistema | 14 dias de atraso | Segunda mensagem, mais curta |
+| Secretaria | 25 dias de atraso | Recebe a família na lista "Precisa de atendimento" para ligação e negociação. Não há mais envio automático |
+
+Os dias são configuráveis (Empresa › Cobrança).
+
+**Regras da régua:**
+
+- Antes de cada envio, a fatura é conferida. A baixa chega pelo webhook do Asaas. Fatura paga cancela o
+  envio na fila.
+- Uma mensagem por família, com todas as faturas vencidas (como na tela de Inadimplência).
+- Promessa de pagamento em vigor (`CollectionContact.promised_date`) pausa a régua até o dia seguinte à
+  data. Promessa vencida sem pagamento faz a régua voltar.
+- Família em negociação com a secretaria (último contato "Em negociação" ou "Contestou a cobrança") fica
+  fora da régua.
+
+**Cadastro incompleto para cobrança:** nova lista na tela de Inadimplência com os responsáveis que o
+Asaas não consegue notificar:
+
+- sem e-mail
+- sem celular
+- sincronização com erro (`asaas_sync_status = failed`)
+
+A secretaria corrige o cadastro, e o sistema sincroniza com o Asaas na hora.
+
+**Pré-requisitos antes de ligar a régua:**
+
+1. **Multa e juros:** resolver a pendência de `pendencias.md` (juros de 6% ao mês acima do limite legal e
+   contrato sem cláusula de encargos). A régua mostra o valor atualizado para todas as famílias, várias
+   vezes.
+2. **Celular no Asaas:** `AsaasService::buildCustomerPayload()` envia o telefone do responsável no campo
+   `phone`, que no Asaas é o telefone fixo. SMS e WhatsApp do Asaas usam `mobilePhone`, que hoje não é
+   enviado. Na prática, só o e-mail deve estar chegando. Enviar `mobilePhone` quando o número for celular.
+3. **Sincronização de clientes:** `asaas:sync-customers` está agendado em `app/Console/Kernel.php`, que
+   não é carregado (item 3.1). Hoje o cadastro só é atualizado no Asaas quando uma cobrança nova é criada.
+   Levar o agendamento para `routes/console.php` e sincronizar também ao salvar o responsável.
+4. Conferir na conta do Asaas quais notificações estão ligadas e em quais dias, e ajustar o início da
+   régua para não coincidir.
+
+### 15.4 Assistente na cobrança
+
+| A família diz | O assistente | Ferramenta |
+| --- | --- | --- |
+| "Já paguei" | Consulta o Asaas. Se está pago, agradece e encerra. Se não, explica o prazo de compensação; se a família insistir ou mandar comprovante, passa para a secretaria | `verificar_pagamento` (`AsaasService::syncPayment`) |
+| "Pago dia 15" | Registra a promessa dentro do prazo máximo (decisão 7). Fora disso, passa para a secretaria | `registrar_promessa(data, valor?)` → `CollectionContact` "Prometeu pagar" |
+| "Manda o link de novo" / "qual o PIX?" | Reenvia link e PIX atualizados | `reenviar_cobranca` (`CollectionMessage`) |
+| "Quanto está?" | Informa as faturas em aberto e o valor atualizado | `consultar_debito` (`OverdueDebt`) |
+| Parcelar, negociar, desconto, contestar, reclamar | Passa para a secretaria com o resumo | `transferir_para_secretaria` |
+| "Não quero cobrança por aqui" | Confirma; a secretaria cobra por outro canal | `parar_contato(categoria: cobrança)` |
+
+**Regras fixas da cobrança:**
+
+- O assistente nunca dá desconto, nunca perdoa multa ou juros, nunca negocia parcelamento e nunca
+  ameaça. Também não fala em negativação ou protesto.
+- Ele só fala da dívida com o próprio responsável financeiro. Se outra pessoa responder pelo número, ele
+  não informa valores e passa para a secretaria.
+- Todo contato fica em `CollectionContact`, com `automated = true` (coluna nova), e aparece na tela de
+  Inadimplência como "último contato" e "promessa", como já acontece com os contatos manuais.
