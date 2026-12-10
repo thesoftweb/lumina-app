@@ -392,6 +392,9 @@ Página **Assistente › Configurações**:
 
 ## 9. Modelo de dados
 
+> Em 10/12/2026 a tela Rematrículas ganhou o histórico `reenrollment_contacts` (situação = último contato).
+> Ao implementar o assistente, gravar nele e criar aqui só o que for da automação.
+
 **`reenrollment_followups`:**
 
 - `id`
@@ -1078,9 +1081,8 @@ versão a família recebeu.
 
 ### 16.8 Antes de enviar o contrato em massa
 
-- **Cláusula de suspensão:** o contrato diz "Em caso de inadimplência, a ESCOLA poderá suspender as
-  atividades do aluno" (`resources/views/enrollments/contract.blade.php:389`). A Lei 9.870/1999, art. 6º,
-  proíbe suspender provas, reter documentos e aplicar qualquer penalidade pedagógica por inadimplência.
+- **Cláusulas:** editáveis em Configurações › Empresa › Documentos. A frase de suspensão por inadimplência
+  saiu do texto padrão em 10/12/2026 (Lei 9.870/1999, art. 6º).
 - **Encargos:** falta a cláusula de multa e juros (`pendencias.md`, item 1).
 - **CPF:** o contrato traz o CPF do responsável. O envio vai só para o próprio responsável, nunca para
   grupo, e o arquivo não é enviado para a API do assistente.

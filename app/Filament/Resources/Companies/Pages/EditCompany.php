@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Companies\Pages;
 
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Models\Company;
+use App\Services\Admissions\ContractClauses;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -47,6 +48,11 @@ class EditCompany extends EditRecord
     protected function mutateFormDataBeforeFill(array $data): array
     {
         $data['asaas_key'] = null;
+
+        // A escola edita a partir do texto em uso, não de um campo vazio
+        if (ContractClauses::isBlank($data['contract_clauses'] ?? null)) {
+            $data['contract_clauses'] = ContractClauses::DEFAULT;
+        }
 
         return $data;
     }

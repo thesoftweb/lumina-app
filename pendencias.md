@@ -106,29 +106,23 @@ matrícula nova do aluno antigo, e a tela **Rematrículas** lista quem falta (`d
 - [ ] Matrículas de 2027 feitas à mão antes desta mudança não guardam o responsável na matrícula, e a
       cobrança de eventos lê esse campo. Corrige-se no servidor com
       `php artisan enrollments:sync-customer-ids`, que só preenche o que está vazio.
-- [ ] A tela Rematrículas não registra contatos nem "não vai continuar" (previsto no atendimento por
-      WhatsApp).
+- [x] A tela Rematrículas registra os contatos e quem não vai continuar (10/12/2026).
 - [x] Página inicial (10/12/2026): o formulário que não enviava nada deu lugar ao botão de WhatsApp, com o
       telefone de Empresa › Dados da instituição.
 - [ ] Página inicial: o CEP exibido (58303-666) difere do cadastro da instituição (58302-666). Conferir qual
       é o certo.
 
-### 6. Contrato de matrícula com cláusula de suspensão por inadimplência
+### 6. Contrato de matrícula: multa, juros e revisão jurídica
 
-**Situação atual (10/12/2026):** o contrato (`resources/views/enrollments/contract.blade.php:389`) diz
-"Em caso de inadimplência, a ESCOLA poderá suspender as atividades do aluno". A Lei 9.870/1999, art. 6º,
-proíbe suspender provas, reter documentos escolares e aplicar qualquer outra penalidade pedagógica por
-inadimplência. O desligamento só é admitido ao fim do ano letivo (art. 6º, §1º). O contrato também não
-tem a cláusula de multa e juros (item 1).
-
-**Por que agora:** a escola vai enviar o contrato de 2027 às famílias, inclusive em lote pelo kit da
-matrícula (`docs/AUTOMACAO_ATENDIMENTO_WHATSAPP.md`, seção 16).
+**Situação (10/12/2026):** as cláusulas são editáveis em Configurações › Empresa › Documentos. A frase que
+permitia suspender o aluno inadimplente foi retirada do texto padrão (a Lei 9.870/1999, art. 6º, proíbe).
+Falta a cláusula de multa e juros (item 1).
 
 **Passos:**
 
-- [ ] Revisar o texto do contrato com o jurídico: retirar ou reescrever a cláusula de suspensão e incluir
-      multa, juros e perda do desconto de pontualidade (item 1).
-- [ ] Atualizar a view do contrato antes de enviar os contratos de 2027.
+- [ ] Revisar o texto com o jurídico e incluir multa, juros e perda do desconto de pontualidade (item 1).
+- [ ] Escrever o texto revisado no campo antes de enviar os contratos de 2027.
+- [ ] Não aplicar a cláusula de suspensão dos contratos já assinados.
 
 > Este item é um levantamento técnico e não substitui a orientação jurídica da escola.
 
