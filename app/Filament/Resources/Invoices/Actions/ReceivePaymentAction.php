@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Invoices\Actions;
 
 use App\Enums\PaymentType;
+use App\Models\FinancialAccount;
 use App\Models\Invoice;
+use App\Models\InvoicePayment;
 use App\Services\Asaas\ChargeOperations;
+use App\Services\Finance\InvoicePaymentLedger;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -14,6 +17,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Number;
 
@@ -59,6 +63,18 @@ class ReceivePaymentAction
                     ->options(collect(ChargeOperations::RECEIVABLE_METHODS)->mapWithKeys(fn (PaymentType $type): array => [$type->value => $type->getLabel()])->all())
                     ->default(PaymentType::CASH->value)
                     ->required()
+                    ->native(false)
+                    ->live()
+                    ->afterStateUpdated(fn (?string $state, Set $set) => $set(
+                        'financial_account_id',
+                        InvoicePaymentLedger::defaultAccountFor(PaymentType::tryFrom((string) $state))?->id,
+                    )),
+                Select::make('financial_account_id')
+                    ->label('Entrou na conta')
+                    ->helperText('Onde o dinheiro ficou: caixa, banco ou maquininha.')
+                    ->options(fn (): array => FinancialAccount::options())
+                    ->default(fn (): ?int => InvoicePaymentLedger::defaultAccountFor(PaymentType::CASH)?->id)
+                    ->required(fn (): bool => FinancialAccount::query()->active()->exists())
                     ->native(false),
                 DatePicker::make('payment_date')
                     ->label('Data do pagamento')
@@ -82,7 +98,7 @@ class ReceivePaymentAction
 
                 RunsChargeOperation::run(
                     $action,
-                    fn () => $operations->receive(
+                    fn () => tap($operations->receive(
                         invoice: $record,
                         amount: (float) $data['amount'],
                         method: PaymentType::from($data['payment_method']),
@@ -91,7 +107,9 @@ class ReceivePaymentAction
                         reference: $data['reference'] ?? null,
                         notes: $data['notes'] ?? null,
                         notifyCustomer: (bool) ($data['notify_customer'] ?? false),
-                    ),
+                    ), fn ($payment) => $payment instanceof InvoicePayment && filled($data['financial_account_id'] ?? null)
+                        ? $payment->update(['financial_account_id' => $data['financial_account_id']])
+                        : null),
                     $partial ? 'Pagamento parcial registrado' : 'Pagamento registrado',
                     fn (): string => $partial
                         ? 'Saldo restante: '.self::money((float) $record->balance).'.'

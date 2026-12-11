@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Documents\PaymentReceipt;
 use App\Enums\InvoiceStatus;
 use App\Enums\InvoiceType;
+use App\Services\Finance\InvoicePaymentLedger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -36,6 +37,9 @@ class Invoice extends Model
                 $payment,
                 'Fatura excluída em '.now()->format('d/m/Y').'.',
             ));
+
+            // As entradas no caixa saem junto (os pagamentos são apagados em cascata, sem eventos)
+            $invoice->payments->each(fn (InvoicePayment $payment) => app(InvoicePaymentLedger::class)->remove($payment));
         });
     }
 

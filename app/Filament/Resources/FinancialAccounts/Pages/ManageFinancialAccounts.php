@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\FinancialAccounts\Pages;
 
+use App\Filament\Resources\FinancialAccounts\Actions\CashActions;
 use App\Filament\Resources\FinancialAccounts\FinancialAccountResource;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -15,7 +17,12 @@ class ManageFinancialAccounts extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Nova conta'),
+            CashActions::income(),
+            CashActions::transfer(),
+            ActionGroup::make([
+                CreateAction::make()->label('Nova conta'),
+                CashActions::importInvoicePayments(),
+            ])->label('Mais')->button()->color('gray'),
         ];
     }
 }

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\FinancialAccounts;
 use App\Enums\Finance\FinancialAccountKind;
 use App\Enums\NavGroup;
 use App\Filament\Concerns\ChecksNavigationAccess;
+use App\Filament\Resources\FinancialAccounts\Actions\CashActions;
 use App\Filament\Resources\FinancialAccounts\Pages\ManageFinancialAccounts;
 use App\Filament\Resources\FinancialAccounts\Pages\ViewFinancialAccount;
 use App\Filament\Resources\FinancialAccounts\RelationManagers\MovementsRelationManager;
@@ -115,6 +116,7 @@ class FinancialAccountResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make()->label('Extrato'),
+                CashActions::adjust(),
                 EditAction::make(),
             ])
             ->emptyStateHeading('Nenhuma conta cadastrada');

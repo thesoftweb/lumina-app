@@ -11,6 +11,7 @@ use App\Models\InvoicePayment;
 use App\Services\Collections\LateAmounts;
 use App\Services\Collections\LateFeeCalculator;
 use App\Services\Collections\OverdueDebt;
+use App\Services\Finance\InvoicePaymentLedger;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
@@ -86,12 +87,17 @@ class InvoiceInfolist
                                 TableColumn::make('Data'),
                                 TableColumn::make('Valor'),
                                 TableColumn::make('Forma'),
+                                TableColumn::make('Conta'),
                                 TableColumn::make('Recibo'),
                             ])
                             ->schema([
                                 TextEntry::make('payment_date')->date('d/m/Y'),
                                 TextEntry::make('amount')->money('BRL', locale: 'pt_BR'),
                                 TextEntry::make('payment_method')->placeholder('-'),
+                                TextEntry::make('account')
+                                    ->state(fn (InvoicePayment $record): ?string => $record->account?->name
+                                        ?? InvoicePaymentLedger::defaultAccountFor($record->payment_method, InvoicePaymentLedger::cameThroughAsaas($record))?->name)
+                                    ->placeholder('-'),
                                 TextEntry::make('receipt')
                                     ->state(fn (InvoicePayment $record): ?string => PaymentReceipt::existing($record)?->number)
                                     ->placeholder('Não emitido')
