@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Levels;
 
 use App\Enums\NavGroup;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\Levels\Pages\ManageLevels;
 use App\Models\Level;
@@ -28,9 +29,11 @@ class LevelResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3BottomLeft;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Settings;
+    protected static string|UnitEnum|null $navigationGroup = NavGroup::Academic;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
+
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Níveis';
 

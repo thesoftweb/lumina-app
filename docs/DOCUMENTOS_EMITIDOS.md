@@ -12,7 +12,7 @@ Declarações e recibos emitidos pela escola, numerados e com verificação púb
 | Recibo de pagamento | Fatura (topo da tela) ou Clientes › Faturas › Mais ações | Um recibo por pagamento; pedir de novo reabre o mesmo (2ª via) |
 | Carteirinha de autorização de saída | Alunos › editar › aba Autorizados a buscar | Uma por pessoa autorizada, com a foto do aluno; válida até o fim do ano letivo da matrícula ativa |
 
-Para consultar, reimprimir e cancelar: **Documentos › Documentos emitidos**. Secretaria e admin emitem e reimprimem; só o admin cancela, com motivo.
+Para consultar, reimprimir e cancelar: **Acadêmico › Documentos emitidos**. Secretaria e admin emitem e reimprimem; só o admin cancela, com motivo.
 
 Antes da primeira emissão, preencha em **Configurações › Empresa › Documentos** quem assina e o cargo (obrigatório), a logo, e na aba Instituição o CNPJ, o INEP e o endereço.
 

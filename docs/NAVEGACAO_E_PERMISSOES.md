@@ -8,15 +8,33 @@ Grupos e ordem definidos em `app/Enums/NavGroup.php` (a ordem dos `case` é a or
 | --- | --- |
 | (sem grupo) | Painel, Meu perfil (professor) |
 | Sala de aula | Fazer chamada, Lançar notas, Diário de classe, Planos de aula, Aniversariantes |
-| Acadêmico | Alunos, Turmas, Matrículas, Rematrículas, Boletins, Frequências, Agendas |
-| Financeiro | Faturas, Contas a pagar, Contas fixas, Contas e saldos, Fluxo de caixa, Resultado do mês, Inadimplência, Planos e mensalidades, Eventos e contribuições |
+| Acadêmico | Alunos, Turmas, **Matrículas** (cluster), Boletins, Frequências, Agendas, Documentos emitidos |
+| Financeiro | Faturas, Inadimplência, **Contas a pagar** (cluster), Contas e saldos, **Relatórios** (cluster), Eventos e contribuições |
 | Cadastros | Clientes, Professores, Fornecedores e funcionários |
-| Documentos | Documentos emitidos |
-| Atendimento | Base de conhecimento, Documentos para envio |
-| Configurações | Empresa, Ano letivo, Bimestres, Níveis, Disciplinas, Plano de contas |
-| Administração | Usuários |
+| Administração | **Configurações** (cluster) |
 
 Critérios: grupos por tarefa (o professor usa "Sala de aula" todo dia; secretaria usa "Acadêmico"), itens mais usados primeiro, ícone exclusivo por item.
+
+### Clusters (telas agrupadas num item só)
+
+O que se abre pouco fica dentro de um cluster: um único item no menu, com as telas em abas. As classes estão em
+`app/Filament/Clusters`; cada tela entra no cluster pela propriedade `$cluster`.
+
+| Cluster | Telas (em ordem) | Abas |
+| --- | --- | --- |
+| Matrículas (`EnrollmentsCluster`) | Matrículas, Rematrículas | no topo |
+| Contas a pagar (`PayablesCluster`) | Contas a pagar, Contas fixas. O contador de vencidas aparece no item do menu. | no topo |
+| Relatórios (`FinanceReportsCluster`) | Fluxo de caixa, Resultado do mês | no topo |
+| Configurações (`SettingsCluster`) | **Administração:** Empresa, Usuários. **Acadêmico:** Ano letivo, Bimestres, Níveis, Disciplinas. **Financeiro:** Planos e mensalidades, Plano de contas. **Atendimento:** Base de conhecimento, Documentos para envio. | lista lateral, separada pelo `$navigationGroup` de cada tela |
+
+- **Permissões:** cada aba continua com a própria regra. O cluster só mostra as abas que o perfil pode abrir e
+  só aparece no menu se houver ao menos uma. Quem digita o endereço de um cluster sem acesso recebe 403
+  (`OpensFirstAllowedItem`).
+- **Endereços:** as telas de um cluster ficam sob o endereço dele, por exemplo `/admin/configuracoes/...`,
+  `/admin/pagamentos/...`, `/admin/relatorios/...` e `/admin/matriculas/...`. Use sempre `Resource::getUrl()` ou
+  `Page::getUrl()`, nunca o endereço escrito à mão.
+- **Tela nova num cluster:** defina `$cluster`. Nas abas do topo, não defina `$navigationGroup`; no cluster de
+  Configurações, use o grupo para escolher a seção da lista lateral. A ordem vem do `$navigationSort`.
 
 Regras do Filament 4 que importam aqui:
 - O grupo não pode ter ícone se os itens têm ícone (gera exceção). Por isso o enum só tem rótulo.
@@ -79,5 +97,5 @@ Importante: isto só controla o **menu**. A autorização real está nas policie
 
 - **Matrículas só aparecia para `admin`:** resolvido com a criação do papel `secretary` (ver "Papéis").
 - **Painel duplicado corrigido:** o menu registrava dois painéis iniciais (o do Filament e o do projeto). Ficou só o do projeto.
-- **Disciplinas, Bimestres e Níveis** agora têm cadastro (Resources simples, com modal) em "Configurações", visíveis para secretaria e admin. Excluir é bloqueado quando há turmas, notas ou vínculos. Estados, cidades, plano de contas e perfis de aluno continuam só por seeder.
+- **Disciplinas, Bimestres e Níveis** agora têm cadastro (Resources simples, com modal) no cluster "Configurações", visíveis para secretaria e admin. Excluir é bloqueado quando há turmas, notas ou vínculos. Estados, cidades, plano de contas e perfis de aluno continuam só por seeder.
 - **Documentos e Modelos de documentos (texto livre) e contrato escolar antigo:** removidos. Os documentos da escola são emitidos em Documentos emitidos (ver `docs/DOCUMENTOS_EMITIDOS.md`); o contrato foi refeito como página de impressão da matrícula, como a ficha.

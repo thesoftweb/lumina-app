@@ -4,6 +4,7 @@ namespace App\Filament\Resources\KnowledgeItems;
 
 use App\Enums\KnowledgeCategory;
 use App\Enums\NavGroup;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\KnowledgeItems\Pages\ManageKnowledgeItems;
 use App\Models\AcademicYear;
@@ -41,7 +42,9 @@ class KnowledgeItemResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = NavGroup::Service;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 9;
+
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Base de conhecimento';
 

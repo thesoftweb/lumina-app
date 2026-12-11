@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Enrollments;
 
-use App\Enums\NavGroup;
+use App\Filament\Clusters\EnrollmentsCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\Enrollments\Pages\CreateEnrollment;
 use App\Filament\Resources\Enrollments\Pages\EditEnrollment;
@@ -21,7 +21,6 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use UnitEnum;
 
 class EnrollmentResource extends Resource
 {
@@ -31,9 +30,9 @@ class EnrollmentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Academic;
+    protected static ?int $navigationSort = 1;
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $cluster = EnrollmentsCluster::class;
 
     protected static ?string $navigationLabel = 'Matrículas';
 

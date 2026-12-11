@@ -118,7 +118,7 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
 3. Em **Configurações › Plano de contas**, ajuste as categorias se precisar. As que vieram com o sistema não podem
    ser excluídas, só desativadas.
 4. Em **Cadastros › Fornecedores e funcionários**, cadastre quem recebe: fornecedores, funcionários e órgãos públicos.
-5. Em **Financeiro › Contas fixas**, cadastre o que se repete.
+5. Em **Financeiro › Contas a pagar › Contas fixas**, cadastre o que se repete.
    - Mensal: aluguel, salários (uma por funcionário), encargos, internet, contador.
    - Anual: 13º, férias, IPTU.
    - O sistema lança as contas dos próximos 3 meses e mantém isso todo dia.
@@ -164,7 +164,7 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
 
 ### Previsão e relatórios
 
-- **Financeiro › Fluxo de caixa** (3, 6 ou 12 meses):
+- **Financeiro › Relatórios › Fluxo de caixa** (3, 6 ou 12 meses):
   - **Ponto de partida:** o saldo de hoje de todas as contas ativas.
   - **Entradas previstas:**
     - faturas em aberto, no dia do vencimento;
@@ -178,7 +178,7 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
     - **"Esperado":** desconta das faturas a vencer a inadimplência histórica e não conta as vencidas.
   - **Alerta:** aparece quando o saldo esperado fica negativo, com o dia e o menor valor.
   - **Abaixo:** tabela por mês e o realizado dos últimos 6 meses.
-- **Financeiro › Resultado do mês:**
+- **Financeiro › Relatórios › Resultado do mês:**
   - **O que mostra:** receitas menos despesas por categoria, mês a mês, com o total do ano e o ano anterior.
   - **Regime de caixa:** conta a data em que o dinheiro entrou ou saiu. Transferências e ajustes de saldo não
     entram.

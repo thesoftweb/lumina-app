@@ -563,7 +563,7 @@ envia e recebe mensagens no número de teste.
 
 - [x] Migrations: `school_items`, `knowledge_items`, `assistant_documents` (`feat/kit-e-cadastros-assistente`)
 - [x] Aba "Valores padrão" no Ano letivo
-- [x] Base de conhecimento e Documentos para envio, no grupo **Atendimento** do menu
+- [x] Base de conhecimento e Documentos para envio, em **Configurações**, seção Atendimento
 - [ ] Configurações do assistente (`assistant_settings`): ficaram para a Fase 3, quando o assistente
       existir e usar essas opções
 - [ ] A secretaria cadastra o conteúdo inicial: valores de livros e fardamento 2027, as ~30 dúvidas mais

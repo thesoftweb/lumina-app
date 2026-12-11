@@ -23,9 +23,9 @@ class IssuedDocumentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Documents;
+    protected static string|UnitEnum|null $navigationGroup = NavGroup::Academic;
 
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 7;
 
     protected static ?string $navigationLabel = 'Documentos emitidos';
 
