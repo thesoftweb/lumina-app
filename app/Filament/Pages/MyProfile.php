@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Services\Teachers\TeacherAccess;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
@@ -92,7 +93,12 @@ class MyProfile extends Page
     public function save(): void
     {
         $teacher = Auth::user()->teacher;
-        $teacher->update($this->form->getState());
+        $data = $this->form->getState();
+        $access = app(TeacherAccess::class);
+        // O e-mail é o login: muda junto no acesso ao painel
+        $access->assertEmailAvailable($data['email'] ?? null, Auth::user());
+        $teacher->update($data);
+        $access->syncUser($teacher->refresh());
 
         Notification::make()
             ->title('Perfil atualizado')

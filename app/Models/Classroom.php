@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AssessmentMode;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class Classroom extends Model
@@ -29,9 +30,9 @@ class Classroom extends Model
 
         static::deleting(function (Classroom $classroom): void {
             $hasHistory = $classroom->enrollments()->exists()
-                || \Illuminate\Support\Facades\DB::table('attendances')->where('classroom_id', $classroom->id)->exists()
-                || \Illuminate\Support\Facades\DB::table('class_diaries')->where('classroom_id', $classroom->id)->exists()
-                || \Illuminate\Support\Facades\DB::table('lesson_plans')->where('classroom_id', $classroom->id)->exists();
+                || DB::table('attendances')->where('classroom_id', $classroom->id)->exists()
+                || DB::table('class_diaries')->where('classroom_id', $classroom->id)->exists()
+                || DB::table('lesson_plans')->where('classroom_id', $classroom->id)->exists();
 
             if ($hasHistory) {
                 throw ValidationException::withMessages([
@@ -55,6 +56,24 @@ class Classroom extends Model
         return $query->where(fn ($query) => $query->whereNull('classrooms.academic_year_id')->orWhere('classrooms.academic_year_id', $academicYearId));
     }
 
+    /** Turmas do ano letivo marcado como padrão (com as sem ano). Sem ano padrão, todas. */
+    public function scopeCurrent($query)
+    {
+        $yearId = AcademicYear::query()->where('is_default', true)->value('id');
+
+        return $yearId ? $query->forAcademicYear($yearId) : $query;
+    }
+
+    /**
+     * Turmas em que o professor dá aula: como regente (todas as disciplinas) ou numa disciplina específica.
+     */
+    public function scopeTaughtBy($query, ?int $teacherId)
+    {
+        return $query->where(fn ($query) => $query
+            ->whereHas('teachers', fn ($query) => $query->whereKey($teacherId ?? 0))
+            ->orWhereHas('classroomSubjects.teachers', fn ($query) => $query->whereKey($teacherId ?? 0)));
+    }
+
     public function academicYear()
     {
         return $this->belongsTo(AcademicYear::class);
@@ -67,7 +86,7 @@ class Classroom extends Model
 
     public function teachers()
     {
-        return $this->belongsToMany(Teacher::class, 'classroom_teacher', 'classroom_id', 'teacher_id');
+        return $this->belongsToMany(Teacher::class, 'classroom_teacher', 'classroom_id', 'teacher_id')->withTimestamps();
     }
 
     public function enrollments()

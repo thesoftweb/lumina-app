@@ -30,7 +30,7 @@ O sistema tem três papéis, criados pelo `RolePermissionSeeder`. Quem tinha o a
 | --- | --- | --- |
 | `admin` | Direção / gestão | Acesso total. É o único que exclui registros, gerencia usuários e papéis, altera os dados da empresa (inclusive a chave do Asaas), os planos e mensalidades (preços) e os fornecedores. |
 | `secretary` | Secretaria escolar | Rotina da escola: matrículas, alunos, responsáveis, cobranças, documentos e estrutura do ano letivo. Cadastra e edita, mas não exclui. Consulta o pedagógico sem alterar. |
-| `teacher` | Professor | Só as próprias turmas: chamada, notas, diário de classe, planos de aula, boletins e aniversariantes. Precisa estar vinculado a um cadastro de professor para entrar no painel. |
+| `teacher` | Professor | Só as próprias turmas: chamada, notas, diário de classe, planos de aula, boletins e aniversariantes. Precisa estar vinculado a um cadastro de professor para entrar no painel; o acesso é criado no cadastro do professor (veja `docs/ACESSO_DO_PROFESSOR.md`). |
 
 | Área | `admin` | `secretary` | `teacher` |
 | --- | --- | --- | --- |

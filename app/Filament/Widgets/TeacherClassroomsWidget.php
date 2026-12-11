@@ -2,7 +2,7 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\Classroom;
+use App\Support\TeacherPanel;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,10 +14,10 @@ class TeacherClassroomsWidget extends Widget
     {
         $user = Auth::user();
 
-        if (!$user->hasRole('teacher') || !$user->teacher) {
+        if (! $user->hasRole('teacher') || ! $user->teacher) {
             return collect();
         }
 
-        return $user->teacher->classrooms()->with('level')->get();
+        return TeacherPanel::classrooms($user);
     }
 }

@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\ClassDiaries\Schemas;
 
 use App\Enums\ClassDiaryStatus;
-use App\Models\ClassroomSubject;
 use App\Models\Subject;
+use App\Support\TeacherPanel;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -25,8 +25,8 @@ class ClassDiaryForm
                     ->relationship(
                         'classroom',
                         'name',
-                        fn ($query) => $isTeacher && $user->teacher
-                            ? $query->whereHas('teachers', fn ($q) => $q->where('teacher_id', $user->teacher->id))
+                        fn ($query) => $isTeacher
+                            ? $query->whereIn('classrooms.id', $user->teacher ? TeacherPanel::classroomIds($user) : [])
                             : $query
                     )
                     ->required()
@@ -48,10 +48,11 @@ class ClassDiaryForm
                             return Subject::query()->orderBy('name')->pluck('name', 'id');
                         }
 
-                        return ClassroomSubject::query()
-                            ->where('classroom_id', $get('classroom_id'))
-                            ->whereHas('teachers', fn ($query) => $query->whereKey($user->teacher?->id ?? 0))
-                            ->with('subject')
+                        if (! $user->teacher || ! $get('classroom_id')) {
+                            return [];
+                        }
+
+                        return TeacherPanel::classroomSubjects($user, (int) $get('classroom_id'))
                             ->get()
                             ->pluck('subject.name', 'subject_id');
                     })

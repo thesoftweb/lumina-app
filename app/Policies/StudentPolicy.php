@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Student;
 use App\Models\User;
+use App\Support\TeacherPanel;
 
 class StudentPolicy
 {
@@ -16,8 +17,8 @@ class StudentPolicy
     public function view(User $user, Student $student): bool
     {
         if ($user->hasRole('teacher')) {
-            return $user->can('view_assigned_students') && $student->enrollments()
-                ->whereHas('classroom.teachers', fn ($query) => $query->whereKey($user->teacher?->id))
+            return $user->can('view_assigned_students') && $user->teacher && $student->enrollments()
+                ->whereIn('classroom_id', TeacherPanel::classroomIds($user, currentYearOnly: false))
                 ->exists();
         }
 

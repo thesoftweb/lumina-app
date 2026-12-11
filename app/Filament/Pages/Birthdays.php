@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\NavGroup;
 use App\Models\Student;
+use App\Support\TeacherPanel;
 use BackedEnum;
 use Carbon\Carbon;
 use Filament\Pages\Page;
@@ -43,7 +44,7 @@ class Birthdays extends Page implements HasTable
 
     public function table(Table $table): Table
     {
-        $teacherId = Auth::user()->teacher?->id ?? 0;
+        $classroomIds = TeacherPanel::classroomIds(Auth::user());
         $dayExpression = DB::connection()->getDriverName() === 'sqlite'
             ? "CAST(strftime('%d', date_of_birth) AS INTEGER)"
             : 'DAY(date_of_birth)';
@@ -54,10 +55,10 @@ class Birthdays extends Page implements HasTable
                     ->whereNotNull('date_of_birth')
                     ->whereHas('enrollments', fn (Builder $query) => $query
                         ->where('status', 'active')
-                        ->whereHas('classroom.teachers', fn (Builder $query) => $query->whereKey($teacherId)))
+                        ->whereIn('classroom_id', $classroomIds))
                     ->with(['enrollments' => fn ($query) => $query
                         ->where('status', 'active')
-                        ->whereHas('classroom.teachers', fn (Builder $query) => $query->whereKey($teacherId))
+                        ->whereIn('classroom_id', $classroomIds)
                         ->with('classroom')])
                     ->orderByRaw($dayExpression)
             )

@@ -26,7 +26,7 @@ class ClassroomPolicy
     {
         // Teacher can view only classrooms they teach
         if ($user->hasRole('teacher')) {
-            return $classroom->teachers()->where('teacher_id', $user->teacher?->id)->exists();
+            return Classroom::query()->taughtBy($user->teacher?->id)->whereKey($classroom->id)->exists();
         }
 
         // The school office and admins can view any classroom

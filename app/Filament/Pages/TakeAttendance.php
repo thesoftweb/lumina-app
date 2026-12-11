@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Enums\NavGroup;
 use App\Models\Attendance;
 use App\Models\Enrollment;
+use App\Support\AttendanceRules;
 use App\Support\TeacherPanel;
 use BackedEnum;
 use Filament\Notifications\Notification;
@@ -34,6 +35,12 @@ class TakeAttendance extends Page
 
     public array $attendance = [];
 
+    /** Data fora do período permitido: não mostra a lista. */
+    public ?string $dateError = null;
+
+    /** Bimestre fechado: mostra a lista só para consulta. */
+    public ?string $readOnlyReason = null;
+
     public static function canAccess(): bool
     {
         return Auth::user()?->hasRole('teacher')
@@ -44,6 +51,14 @@ class TakeAttendance extends Page
     public function mount(): void
     {
         $this->date = now()->toDateString();
+
+        // Professor de uma turma só: já abre nela
+        $classrooms = $this->getClassrooms();
+
+        if ($classrooms->count() === 1) {
+            $this->classroomId = $classrooms->first()->id;
+            $this->loadStudents();
+        }
     }
 
     public function updatedClassroomId(): void
@@ -64,12 +79,20 @@ class TakeAttendance extends Page
     public function loadStudents(): void
     {
         $this->attendance = [];
+        $this->dateError = null;
+        $this->readOnlyReason = null;
 
         if (! $this->classroomId || ! $this->date) {
             return;
         }
 
-        TeacherPanel::ensureClassroom(Auth::user(), $this->classroomId);
+        $classroom = TeacherPanel::ensureClassroom(Auth::user(), $this->classroomId);
+
+        if ($this->dateError = AttendanceRules::invalidDateReason($classroom, $this->date)) {
+            return;
+        }
+
+        $this->readOnlyReason = AttendanceRules::teacherCannotSaveReason($classroom, $this->date);
 
         Enrollment::query()
             ->with('student')
@@ -105,7 +128,13 @@ class TakeAttendance extends Page
         ]);
 
         $teacher = TeacherPanel::teacher(Auth::user());
-        TeacherPanel::ensureClassroom(Auth::user(), $this->classroomId);
+        $classroom = TeacherPanel::ensureClassroom(Auth::user(), $this->classroomId);
+
+        if ($reason = AttendanceRules::teacherCannotSaveReason($classroom, $this->date)) {
+            Notification::make()->title('Chamada não salva')->body($reason)->danger()->send();
+
+            return;
+        }
         $validIds = Enrollment::where('classroom_id', $this->classroomId)
             ->where('status', 'active')
             ->coveringDate($this->date)

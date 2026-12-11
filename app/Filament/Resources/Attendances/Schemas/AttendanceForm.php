@@ -2,11 +2,12 @@
 
 namespace App\Filament\Resources\Attendances\Schemas;
 
+use App\Support\TeacherPanel;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,8 +27,8 @@ class AttendanceForm
                             ->relationship(
                                 'classroom',
                                 'name',
-                                fn($query) => $isTeacher && $user->teacher
-                                    ? $query->whereHas('teachers', fn($q) => $q->where('teacher_id', $user->teacher->id))
+                                fn ($query) => $isTeacher
+                                    ? $query->whereIn('classrooms.id', $user->teacher ? TeacherPanel::classroomIds($user) : [])
                                     : $query
                             )
                             ->required()
@@ -38,19 +39,15 @@ class AttendanceForm
                             ->relationship(
                                 'enrollment',
                                 'id',
-                                fn($query) => $isTeacher && $user->teacher
-                                    ? $query->whereHas(
-                                        'classroom',
-                                        fn($q) =>
-                                        $q->whereHas('teachers', fn($t) => $t->where('teacher_id', $user->teacher->id))
-                                    )
+                                fn ($query) => $isTeacher
+                                    ? $query->whereIn('classroom_id', $user->teacher ? TeacherPanel::classroomIds($user) : [])
                                     : $query
                             )
                             ->required()
                             ->searchable()
                             ->preload()
                             ->label('Aluno')
-                            ->getOptionLabelFromRecordUsing(fn($record) => $record->student->name ?? 'N/A'),
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->student->name ?? 'N/A'),
 
                         DatePicker::make('date')
                             ->required()
@@ -73,11 +70,11 @@ class AttendanceForm
 
                         Checkbox::make('justified')
                             ->label('Ausência Justificada')
-                            ->visible(fn($get) => !$get('present')),
+                            ->visible(fn ($get) => ! $get('present')),
 
                         Textarea::make('justification')
                             ->label('Justificativa')
-                            ->visible(fn($get) => !$get('present') && $get('justified')),
+                            ->visible(fn ($get) => ! $get('present') && $get('justified')),
                     ]),
             ]);
     }
