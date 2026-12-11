@@ -1,0 +1,361 @@
+/*
+ * Tema do painel Lumina: visual limpo, cartões com borda fina em vez de sombra, menu discreto e modo escuro
+ * próprio (padrão do painel).
+ *
+ * Como funciona: o CSS do Filament fica dentro de @layer, e regras fora de layer vencem qualquer regra em layer.
+ * Por isso este arquivo, carregado como asset do painel, sobrescreve sem !important e sem build (npm).
+ * Cuidado: pela mesma razão, uma propriedade definida aqui no estado normal também vence o :hover/:focus do
+ * Filament. Só mexa em background/ring de algo que tem estado se definir os estados aqui também.
+ *
+ * Cores: as variáveis --gray-* (Zinc) e --primary-* vêm de ->colors() no AdminPanelProvider.
+ * Não afeta as impressões (relatórios, ficha de matrícula): elas têm CSS próprio.
+ */
+
+:root {
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.625rem;
+
+    --lm-bg: #fafafa;
+    --lm-surface: #ffffff;
+    --lm-surface-soft: color-mix(in oklab, var(--gray-950) 2.5%, transparent);
+    --lm-border: color-mix(in oklab, var(--gray-950) 8%, transparent);
+    --lm-hover: color-mix(in oklab, var(--gray-950) 4%, transparent);
+    --lm-active: color-mix(in oklab, var(--gray-950) 6%, transparent);
+    --lm-text: var(--gray-950);
+    --lm-text-soft: var(--gray-600);
+    --lm-text-muted: var(--gray-400);
+}
+
+.dark {
+    --lm-bg: #09090b;
+    --lm-surface: #111113;
+    --lm-surface-soft: rgb(255 255 255 / 0.025);
+    --lm-border: rgb(255 255 255 / 0.07);
+    --lm-hover: rgb(255 255 255 / 0.04);
+    --lm-active: rgb(255 255 255 / 0.07);
+    --lm-text: #fafafa;
+    --lm-text-soft: var(--gray-400);
+    --lm-text-muted: var(--gray-500);
+    color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+
+.fi-body {
+    --topbar-height: 3.5rem;
+    background-color: var(--lm-bg);
+    letter-spacing: -0.005em;
+}
+
+/* ---------- Superfícies: borda fina, sem sombra ---------- */
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-tabs:not(.fi-contained),
+.fi-sc-tabs.fi-contained,
+.fi-sc-wizard.fi-contained,
+.fi-simple-main,
+.fi-empty-state:not(.fi-empty-state-not-contained),
+.fi-callout,
+.fi-fo-repeater .fi-fo-repeater-item,
+.fi-fo-table-repeater > table,
+.fi-in-table-repeatable > table,
+.fi-pagination .fi-pagination-items {
+    background-color: var(--lm-surface);
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: var(--lm-border);
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window,
+.fi-dropdown-panel,
+.fi-global-search-results-ctn,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-panel {
+    background-color: var(--lm-surface);
+    --tw-ring-color: var(--lm-border);
+}
+
+.fi-modal.fi-modal-has-sticky-header > .fi-modal-window-ctn > .fi-modal-window > .fi-modal-header,
+.fi-modal.fi-modal-has-sticky-footer > .fi-modal-window-ctn > .fi-modal-window > .fi-modal-footer {
+    background-color: var(--lm-surface);
+}
+
+/* Campos, botões e grupos: sem a sombra; a borda e o foco continuam os do Filament. */
+.fi-input-wrp,
+.fi-btn,
+.fi-btn-group,
+.fi-toggle > :first-child,
+input[type='checkbox'].fi-checkbox-input,
+input[type='radio'].fi-radio-input {
+    --tw-shadow: 0 0 #0000;
+}
+
+.fi-btn {
+    font-weight: 500;
+}
+
+/* ---------- Barra do topo ---------- */
+
+.fi-topbar {
+    background-color: color-mix(in oklab, var(--lm-bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: transparent;
+    border-bottom: 1px solid var(--lm-border);
+}
+
+.fi-logo {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+/* ---------- Menu lateral ---------- */
+
+.fi-sidebar {
+    background-color: var(--lm-bg);
+}
+
+@media (min-width: 64rem) {
+    .fi-sidebar {
+        border-inline-end: 1px solid var(--lm-border);
+    }
+}
+
+.fi-body-has-topbar .fi-sidebar-header {
+    background-color: var(--lm-bg);
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: var(--lm-border);
+}
+
+.fi-sidebar-nav {
+    padding: 1.25rem 0.875rem;
+    row-gap: 1.25rem;
+}
+
+.fi-sidebar-nav-groups {
+    margin-inline: 0;
+    row-gap: 1.25rem;
+}
+
+.fi-sidebar-group,
+.fi-sidebar-group-items {
+    row-gap: 1px;
+}
+
+.fi-sidebar-group-btn {
+    padding: 0.25rem 0.5rem;
+}
+
+.fi-sidebar-group-label {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lm-text-muted);
+}
+
+.fi-sidebar-group-btn .fi-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--lm-text-muted);
+}
+
+.fi-sidebar-item-btn {
+    padding: 0.375rem 0.5rem;
+    column-gap: 0.625rem;
+    border-radius: 0.375rem;
+}
+
+.fi-sidebar-item-btn > .fi-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--lm-text-muted);
+}
+
+.fi-sidebar-item-label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--lm-text-soft);
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible,
+.fi-sidebar-group-dropdown-trigger-btn:hover {
+    background-color: var(--lm-hover);
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover > .fi-sidebar-item-label {
+    color: var(--lm-text);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--lm-active);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    font-weight: 500;
+    color: var(--lm-text);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--primary-600);
+}
+
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--primary-400);
+}
+
+/* Lista lateral dos clusters (Relatórios, Configurações) segue o mesmo desenho. */
+.fi-page-sub-navigation-sidebar .fi-sidebar-group-label {
+    font-size: 0.6875rem;
+}
+
+/* ---------- Cabeçalho das páginas ---------- */
+
+.fi-header-heading {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--lm-text);
+}
+
+.fi-header-subheading {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--lm-text-soft);
+}
+
+.fi-breadcrumbs {
+    font-size: 0.8125rem;
+}
+
+.fi-section-header-heading {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Tabelas ---------- */
+
+.fi-ta-header-cell {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--lm-text-soft);
+}
+
+.fi-ta-header-cell .fi-ta-header-cell-sort-btn,
+.fi-ta-header-cell > span {
+    font-weight: 500;
+}
+
+.fi-ta-table > thead > tr {
+    background-color: var(--lm-surface-soft);
+}
+
+.fi-ta-ctn .fi-ta-header,
+.fi-ta-ctn .fi-ta-header-toolbar {
+    border-color: var(--lm-border);
+}
+
+.fi-ta-content-ctn .fi-ta-content .fi-ta-record {
+    background-color: transparent;
+}
+
+.fi-ta-ctn :is(table, thead, tbody, tr, th, td) {
+    border-color: var(--lm-border);
+}
+
+/* Linhas mais baixas em telas largas; no celular a tabela vira lista e mantém o espaçamento do Filament. */
+@media (min-width: 40rem) {
+    .fi-ta-text:not(.fi-inline) {
+        padding-block: 0.625rem;
+    }
+}
+
+/* ---------- Indicadores do painel ---------- */
+
+.fi-wi-stats-overview-stat-value {
+    font-size: 1.625rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+.fi-wi-stats-overview-stat-label {
+    color: var(--lm-text-soft);
+}
+
+/* ---------- Abas ---------- */
+
+.fi-tabs-item.fi-active {
+    background-color: var(--lm-active);
+}
+
+.fi-tabs-item.fi-active .fi-tabs-item-label,
+.fi-tabs-item.fi-active .fi-icon {
+    color: var(--lm-text);
+}
+
+/* ---------- Login ---------- */
+
+.fi-simple-layout {
+    background-color: var(--lm-bg);
+}
+
+.fi-simple-main {
+    max-width: 26rem;
+}
+
+.fi-simple-header-heading {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+/* ---------- Telas de relatório no painel (as impressões não usam este arquivo) ---------- */
+
+.rp-highlight,
+.rp-section {
+    background: var(--lm-surface);
+    box-shadow: none;
+    outline: 1px solid var(--lm-border);
+}
+
+.rp-highlight--alert {
+    outline-color: var(--danger-300);
+    background: var(--danger-50);
+}
+
+.dark .rp-highlight--alert {
+    outline-color: color-mix(in oklab, var(--danger-500) 40%, transparent);
+    background: color-mix(in oklab, var(--danger-950) 45%, transparent);
+}
+
+.rp-table th {
+    font-size: 0.75rem;
+}
+
+.dark .rp-table th,
+.dark .rp-table td,
+.rp-table th {
+    border-bottom-color: var(--lm-border);
+}
+
+/* Avatar gerado com o cinza mais escuro do tema: sem o contorno, some no modo escuro. */
+.fi-avatar {
+    box-shadow: 0 0 0 1px var(--lm-border);
+}
+
+.dark .fi-user-menu .fi-avatar {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+/* ---------- Barra de rolagem discreta ---------- */
+
+.fi-sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: var(--lm-border) transparent;
+}

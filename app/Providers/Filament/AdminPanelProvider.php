@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\ChangePassword;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use Filament\Actions\Action;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -40,12 +41,19 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => ChangePassword::getUrl()),
             ])
             ->strictAuthorization()
+            // Visual: ver public/css/theme.css. Escuro por padrão; o usuário troca no menu do avatar.
             ->colors([
-                'primary' => Color::Sky,
+                'primary' => Color::Indigo,
+                'gray' => Color::Zinc,
             ])
+            ->font('Geist')
+            ->defaultThemeMode(ThemeMode::Dark)
+            ->sidebarWidth('16rem')
             ->assets([
                 Css::make('enrollment-wizard', asset('css/enrollment-wizard.css')),
                 Css::make('reports', asset('css/reports.css')),
+                // Depois dos outros: sobrescreve o visual padrão do Filament.
+                Css::make('theme', asset('css/theme.css')),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
