@@ -315,6 +315,7 @@ class WebhookProcessor
                     'paid_at' => $payment['paymentDate'] ?? $payment['confirmedDate'] ?? now()->toDateString(),
                     'asaas_payment_id' => $payment['id'],
                     'payment_method' => PaymentSynchronizer::paymentMethodFor($payment)->value,
+                    'fee_amount' => PaymentSynchronizer::feeFor($payment),
                 ]);
 
                 return $this->processed("Participante do evento {$eventId} (cliente {$customerId}) marcado como pago.");

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\FinancialAccounts\RelationManagers;
 
 use App\Enums\Finance\MovementDirection;
 use App\Enums\Finance\MovementKind;
+use App\Filament\Resources\FinancialAccounts\Actions\CashActions;
 use App\Models\FinancialMovement;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -18,6 +19,12 @@ class MovementsRelationManager extends RelationManager
     protected static string $relationship = 'movements';
 
     protected static ?string $title = 'Extrato';
+
+    /** A exclusão de lançamentos manuais também funciona na tela de consulta da conta. */
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
 
     public function table(Table $table): Table
     {
@@ -46,6 +53,9 @@ class MovementsRelationManager extends RelationManager
                     ->query(fn (Builder $query, array $data): Builder => $query
                         ->when($data['from'] ?? null, fn (Builder $query, $date) => $query->whereDate('date', '>=', $date))
                         ->when($data['until'] ?? null, fn (Builder $query, $date) => $query->whereDate('date', '<=', $date))),
+            ])
+            ->recordActions([
+                CashActions::deleteMovement(),
             ])
             ->emptyStateHeading('Nenhuma movimentação');
     }

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\Finance\FinancialAccountKind;
-use App\Enums\Finance\MovementDirection;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -52,13 +51,10 @@ class FinancialAccount extends Model
         ), 2);
     }
 
-    /** Entradas com data futura (ex.: repasse da maquininha), ainda não disponíveis. */
+    /** Valor líquido com data futura (ex.: repasse da maquininha menos a taxa), ainda não disponível. */
     public function pendingIncoming(): float
     {
-        return round((float) $this->movements()
-            ->where('direction', MovementDirection::In)
-            ->whereDate('date', '>', today())
-            ->sum('amount'), 2);
+        return round(self::netOf($this->movements()->whereDate('date', '>', today())), 2);
     }
 
     public static function netOf(Builder|Relation $query): float

@@ -33,6 +33,7 @@ class EventService
                 'payment_method' => $paymentData['payment_method'] ?? 'PIX',
                 'reference' => $paymentData['pix_id'] ?? $paymentData['asaas_payment_id'] ?? null,
                 'asaas_payment_id' => $paymentData['asaas_payment_id'] ?? null,
+                'fee_amount' => $paymentData['fee_amount'] ?? 0,
                 'asaas_sync_status' => 'synced',
                 'asaas_synced_at' => now(),
             ]);
