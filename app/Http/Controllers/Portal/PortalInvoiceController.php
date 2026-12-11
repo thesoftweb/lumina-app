@@ -4,18 +4,17 @@ namespace App\Http\Controllers\Portal;
 
 use App\Documents\PaymentReceipt;
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Services\AsaasService;
 use App\Services\Portal\PortalInvoice;
+use App\Services\Portal\PortalPix;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class PortalInvoiceController extends Controller
@@ -26,55 +25,11 @@ class PortalInvoiceController extends Controller
     public function __construct(private AsaasService $asaas) {}
 
     /** QR Code PIX da fatura. Sem cobrança no Asaas, cria a cobrança antes. */
-    public function pix(Request $request, Invoice $invoice): JsonResponse
+    public function pix(Request $request, Invoice $invoice, PortalPix $pix): JsonResponse
     {
         $this->authorizeInvoice($request, $invoice);
 
-        if (! PortalInvoice::isUnpaid($invoice)) {
-            return response()->json(['success' => false, 'message' => 'Esta fatura não está em aberto.'], 422);
-        }
-
-        if (! $invoice->asaas_invoice_id) {
-            try {
-                $charge = $this->asaas->createCharge($invoice);
-            } catch (\Throwable $exception) {
-                Log::error('Portal PIX: erro ao criar a cobrança', ['invoice_id' => $invoice->id, 'error' => $exception->getMessage()]);
-                $charge = null;
-            }
-
-            if (! isset($charge['id'])) {
-                return response()->json(['success' => false, 'message' => 'Não foi possível preparar o pagamento. Tente novamente ou fale com a secretaria.'], 400);
-            }
-
-            $invoice->update([
-                'asaas_invoice_id' => $charge['id'],
-                'asaas_sync_status' => 'synced',
-                'asaas_synced_at' => now(),
-                'invoice_link' => $charge['invoiceUrl'] ?? $invoice->invoice_link,
-            ]);
-        }
-
-        $pix = $this->asaas->getPixQrCode($invoice);
-
-        if (! $pix) {
-            return response()->json(['success' => false, 'message' => 'Não foi possível gerar o PIX agora. Tente novamente em instantes.'], 502);
-        }
-
-        $due = PortalInvoice::amountDue($invoice, Company::current());
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'title' => PortalInvoice::title($invoice),
-                'amount' => PortalInvoice::money($due['value']),
-                'estimated' => $due['estimated'],
-                'dueDate' => $invoice->due_date?->format('d/m/Y'),
-                'encodedImage' => $pix['encodedImage'],
-                'payload' => $pix['payload'],
-                'expirationDate' => filled($pix['expirationDate'] ?? null) ? date('d/m/Y \à\s H:i', strtotime($pix['expirationDate'])) : null,
-                'invoiceLink' => $invoice->invoice_link,
-            ],
-        ]);
+        return $pix->respond($invoice);
     }
 
     /**

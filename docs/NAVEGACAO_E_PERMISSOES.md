@@ -42,7 +42,7 @@ O sistema tem três papéis, criados pelo `RolePermissionSeeder`. Quem tinha o a
 | Turmas | total | ver, cadastrar, editar | ver as suas |
 | Professores | total | ver, cadastrar, editar | o próprio cadastro |
 | Ano letivo, Bimestres, Níveis, Disciplinas | total | ver, cadastrar, editar | — |
-| Eventos e contribuições | total | ver, cadastrar, editar | ver os das suas turmas |
+| Eventos e contribuições | total | ver, cadastrar, editar | — |
 | Agendas | total | ver, cadastrar, editar | — |
 | Base de conhecimento, Documentos para envio, Valores padrão do ano | total | ver, cadastrar, editar | — |
 | Documentos emitidos (declarações, recibos) | emitir, reimprimir, cancelar | emitir, reimprimir | — |

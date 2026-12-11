@@ -43,13 +43,18 @@
     <section aria-labelledby="titulo-agenda">
         <h2 id="titulo-agenda" class="mb-3 text-xl font-bold text-gray-900">Próximos avisos</h2>
         <div class="rounded-xl border border-gray-200 bg-white p-2 shadow-sm">
-            @forelse ($agendas as $agenda)
-                <a href="{{ route('portal.agendas.show', $agenda->id) }}" class="portal-link flex items-center gap-3 rounded-lg p-3 hover:bg-azul-claro">
-                    <span class="flex h-12 w-12 flex-none flex-col items-center justify-center rounded-lg bg-azul-principal text-white">
-                        <span class="text-sm font-extrabold leading-none">{{ $agenda->date->format('d') }}</span>
-                        <span class="text-[10px] font-bold uppercase">{{ $agenda->date->locale('pt_BR')->translatedFormat('M') }}</span>
+            @forelse ($agendas as $item)
+                <a href="{{ $item['url'] }}" class="portal-link flex items-center gap-3 rounded-lg p-3 hover:bg-azul-claro">
+                    <span class="flex h-12 w-12 flex-none flex-col items-center justify-center rounded-lg {{ $item['kind'] === 'event' ? 'bg-verde-principal' : 'bg-azul-principal' }} text-white">
+                        <span class="text-sm font-extrabold leading-none">{{ $item['date']->format('d') }}</span>
+                        <span class="text-[10px] font-bold uppercase">{{ $item['date']->locale('pt_BR')->translatedFormat('M') }}</span>
                     </span>
-                    <span class="min-w-0 font-semibold text-gray-900">{{ $agenda->title }}</span>
+                    <span class="min-w-0">
+                        <span class="block font-semibold text-gray-900">{{ $item['title'] }}</span>
+                        @if ($item['kind'] === 'event')
+                            <span class="block text-xs font-bold text-verde-secundaria">Contribuição de {{ PortalInvoice::money($item['amount']) }}</span>
+                        @endif
+                    </span>
                 </a>
             @empty
                 <p class="p-3 text-sm text-gray-600">Nenhum aviso para os próximos dias.</p>

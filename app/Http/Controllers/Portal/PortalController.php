@@ -9,7 +9,7 @@ use App\Models\ContactUpdateRequest;
 use App\Models\Customer;
 use App\Models\Enrollment;
 use App\Models\Invoice;
-use App\Services\AgendaService;
+use App\Services\Portal\PortalAgenda;
 use App\Services\Portal\PortalInvoice;
 use App\Services\ReportCardService;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 
 class PortalController extends Controller
 {
-    public function home(Request $request, AgendaService $agendas)
+    public function home(Request $request, PortalAgenda $agenda)
     {
         $customer = $this->customer($request);
         $unpaid = $this->unpaidInvoices($customer);
@@ -30,7 +30,7 @@ class PortalController extends Controller
             'overdue' => $overdue,
             'overdueTotal' => $overdue->sum(fn (Invoice $invoice): float => PortalInvoice::amountDue($invoice, $company)['value']),
             'next' => $unpaid->reject(fn (Invoice $invoice): bool => $invoice->isPastDue())->first(),
-            'agendas' => $agendas->getStudentAgendasForClassrooms($this->activeClassroomIds($customer), upcoming: true)->take(3),
+            'agendas' => $agenda->split($agenda->items($customer))['upcoming']->take(4),
             'company' => $company,
             'pendingIds' => $unpaid->pluck('id'),
         ]);

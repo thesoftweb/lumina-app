@@ -14,6 +14,10 @@ class PortalInvoice
     public static function title(Invoice $invoice): string
     {
         $type = $invoice->billing_type instanceof InvoiceType ? $invoice->billing_type : InvoiceType::TUITION;
+        if ($type === InvoiceType::EVENT) {
+            return 'Contribuição: '.($invoice->reference ?: 'evento');
+        }
+
         $label = $type === InvoiceType::OTHER ? ($invoice->reference ?: $type->getLabel()) : $type->getLabel();
 
         return $type === InvoiceType::TUITION && ($competence = $invoice->competenceLabel())

@@ -62,7 +62,7 @@ class AgendaVisibilityTest extends TestCase
 
         $visible = $this->agenda('Passeio da turma', false, $companyId);
         $visible->update([
-            'date' => now()->startOfMonth()->addDay(),
+            'date' => now()->subDays(3),
             'description' => '<p>Levar autorização assinada.</p>',
         ]);
         $visible->classrooms()->attach($classroom->id);
@@ -84,10 +84,10 @@ class AgendaVisibilityTest extends TestCase
         $this->withSession([PortalAuth::SESSION_KEY => $customerId])
             ->get('/portal/agendas')
             ->assertOk()
-            ->assertSee('Avisos, reuniões e datas importantes')
+            ->assertSee('Avisos, reuniões, eventos e datas importantes')
             ->assertSee('positive.png')
-            ->assertSeeInOrder(['Evento mais distante', 'Passeio da turma', 'Evento do próximo mês'])
-            ->assertSee(now()->startOfMonth()->addDay()->format('d/m'))
+            // Próximos primeiro; depois os anteriores, do mais recente ao mais antigo
+            ->assertSeeInOrder(['Próximos', 'Evento do próximo mês', 'Anteriores (2)', 'Passeio da turma', 'Evento mais distante'])
             ->assertSee(route('portal.agendas.show', $visible->id))
             ->assertDontSee('Recado de outra turma');
 
