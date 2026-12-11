@@ -73,3 +73,18 @@ automática. **Boletins** continuam mostrando também as turmas dos anos anterio
 - Troca obrigatória de senha: `App\Filament\Pages\ChangePassword` e `App\Http\Middleware\EnsurePasswordIsChanged`.
 - Regras da chamada: `App\Support\AttendanceRules`.
 - Testes: `tests/Feature/TeacherAccessTest.php`.
+
+## Próximas melhorias (registradas, ainda não feitas)
+
+A escola tem hoje só Educação Infantil e Fundamental I, com professores regentes polivalentes. Por isso a chamada é
+por dia, não por aula. Se um dia houver Fundamental II (um professor por disciplina), rever a chamada por aula e as
+pendências por disciplina.
+
+1. **Painel de pendências do professor.** Ao entrar, o professor vê o que falta: chamada de hoje não feita, notas do
+   bimestre sem lançar, diário atrasado e prazo de fechamento do bimestre chegando.
+2. **Professor publica comunicados.** Comunicado para a própria turma, que aparece na agenda do portal da família.
+   Opcional: a secretaria aprova antes de publicar.
+3. **Tarefas de casa no portal.** O professor registra a tarefa (turma, disciplina, descrição e data de entrega), e
+   os pais veem no portal.
+4. **Ficha da turma com alertas.** Alunos com muitas faltas (perto do limite de frequência), notas abaixo da média,
+   aniversário na semana e observações importantes (alergia, quem pode buscar).
