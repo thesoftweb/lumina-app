@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\Events\Pages;
 
 use App\Enums\PaymentType;
+use App\Filament\Pages\Reports\EventContributionsReportPage;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Enrollment;
 use App\Models\Event;
 use App\Models\EventParticipant;
+use App\Reports\EventContributionsReport;
 use App\Services\Asaas\ChargeOperationException;
 use App\Services\Asaas\ChargeOperations;
 use App\Services\Events\EventContributions;
@@ -74,6 +76,17 @@ class EventParticipation extends Page implements HasTable
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('print')
+                ->label('Imprimir lista por turma')
+                ->icon('heroicon-o-printer')
+                ->color('gray')
+                ->visible(fn (): bool => EventContributionsReportPage::canAccess())
+                ->url(fn (): string => route('reports.print', ['report' => EventContributionsReport::key(), 'f' => [
+                    'year' => ($this->getRecord()->agendaDate() ?? $this->getRecord()->created_at)->year,
+                    'event_id' => $this->getRecord()->getKey(),
+                    'classroom_id' => $this->tableFilters['classroom_id']['value'] ?? null,
+                ]]))
+                ->openUrlInNewTab(),
             EditAction::make()
                 ->url(fn (): string => EventResource::getUrl('edit', ['record' => $this->getRecord()]))
                 ->color('gray'),

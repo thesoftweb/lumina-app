@@ -1,0 +1,56 @@
+/*
+ * Relatórios no painel (Relatórios, Fluxo de caixa, Resultado do mês).
+ * O CSS do Filament não traz as classes utilitárias do Tailwind, então estas telas usam classes próprias.
+ * As cores vêm das variáveis do Filament (--gray-*, --danger-* ...), que já acompanham o modo escuro.
+ */
+.rp-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.rp-highlight { padding: 1rem; border-radius: 0.75rem; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); outline: 1px solid rgb(3 7 18 / 0.05); }
+.dark .rp-highlight { background: var(--gray-900); outline-color: rgb(255 255 255 / 0.1); }
+.rp-highlight--alert { outline: 1px solid var(--danger-300); background: var(--danger-50); }
+.dark .rp-highlight--alert { outline-color: var(--danger-700); background: color-mix(in oklab, var(--danger-950) 60%, transparent); }
+.rp-highlight-label { font-size: 0.875rem; color: var(--gray-500); }
+.rp-highlight-value { margin-top: 0.125rem; font-size: 1.25rem; font-weight: 600; color: var(--gray-950); }
+.dark .rp-highlight-value { color: #fff; }
+.rp-highlight--alert .rp-highlight-value { color: var(--danger-600); }
+.rp-highlight-hint { margin-top: 0.125rem; font-size: 0.75rem; color: var(--gray-500); }
+.dark .rp-highlight-label, .dark .rp-highlight-hint { color: var(--gray-400); }
+
+.rp-section { padding: 1rem 1.5rem; border-radius: 0.75rem; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); outline: 1px solid rgb(3 7 18 / 0.05); }
+.dark .rp-section { background: var(--gray-900); outline-color: rgb(255 255 255 / 0.1); }
+.rp-title { font-size: 1rem; font-weight: 600; color: var(--gray-950); }
+.dark .rp-title { color: #fff; }
+.rp-description { margin-top: 0.25rem; font-size: 0.875rem; color: var(--gray-500); }
+.dark .rp-description { color: var(--gray-400); }
+.rp-scroll { margin-top: 0.75rem; overflow-x: auto; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.rp-table th { padding: 0.5rem 0.75rem 0.5rem 0; text-align: left; font-weight: 500; color: var(--gray-500); white-space: nowrap; border-bottom: 1px solid var(--gray-200); }
+.rp-table td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--gray-100); color: var(--gray-950); }
+.dark .rp-table th { color: var(--gray-400); border-color: rgb(255 255 255 / 0.1); }
+.dark .rp-table td { color: var(--gray-200); border-color: rgb(255 255 255 / 0.05); }
+.rp-table tfoot td { font-weight: 600; border-top: 2px solid var(--gray-300); border-bottom: 0; }
+.dark .rp-table tfoot td { border-top-color: rgb(255 255 255 / 0.2); }
+.rp-num { text-align: right !important; white-space: nowrap; }
+.rp-table tr.rp-alert td { color: var(--danger-600); font-weight: 500; }
+.rp-muted, .rp-empty, .rp-note { color: var(--gray-500); }
+.dark .rp-muted, .dark .rp-empty, .dark .rp-note { color: var(--gray-400); }
+.rp-empty { padding: 1rem 0; }
+.rp-note { font-size: 0.875rem; }
+
+/* Fluxo de caixa e Resultado do mês */
+.rp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.rp-toolbar-label { font-size: 0.875rem; color: var(--gray-500); }
+.rp-callout { padding: 1rem; border-radius: 0.75rem; font-size: 0.875rem; border: 1px solid var(--danger-300); background: var(--danger-50); color: var(--danger-800); }
+.dark .rp-callout { border-color: var(--danger-700); background: color-mix(in oklab, var(--danger-950) 60%, transparent); color: var(--danger-200); }
+.rp-neg { color: var(--danger-600) !important; }
+.rp-pos { color: var(--success-600) !important; }
+.rp-strong { font-weight: 600; }
+.rp-zero { color: var(--gray-400) !important; }
+.rp-table .rp-group-row td { font-weight: 600; background: var(--gray-50); border-bottom-color: var(--gray-200); }
+.dark .rp-table .rp-group-row td { background: rgb(255 255 255 / 0.05); }
+.rp-table .rp-indent { padding-left: 1.5rem; color: var(--gray-600); }
+.dark .rp-table .rp-indent { color: var(--gray-300); }
+.rp-table .rp-sticky { position: sticky; left: 0; background: #fff; }
+.dark .rp-table .rp-sticky { background: var(--gray-900); }
+.rp-table .rp-group-row .rp-sticky { background: var(--gray-50); }
+.dark .rp-table .rp-group-row .rp-sticky { background: var(--gray-800); }
+.rp-stack { display: flex; flex-direction: column; gap: 1.5rem; }

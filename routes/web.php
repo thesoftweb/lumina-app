@@ -14,6 +14,7 @@ use App\Http\Controllers\Portal\PortalEnrollmentController;
 use App\Http\Controllers\Portal\PortalEventController;
 use App\Http\Controllers\Portal\PortalInvoiceController;
 use App\Http\Controllers\ReportCardController;
+use App\Http\Controllers\Reports\ReportPrintController;
 use App\Http\Middleware\EnsurePortalCustomer;
 use App\Http\Middleware\VerifyAsaasWebhookToken;
 use App\Models\Company;
@@ -90,6 +91,10 @@ Route::prefix('enrollments')->name('enrollments.')->group(function () {
 Route::get('documentos-para-envio/{assistantDocument}', [EnrollmentKitController::class, 'document'])
     ->middleware('auth')
     ->name('assistant-documents.file');
+
+Route::get('relatorios/{report}/imprimir', [ReportPrintController::class, 'show'])
+    ->middleware('auth')
+    ->name('reports.print');
 
 Route::get('financeiro/contas-a-pagar/{bill}/{file}', [BillFileController::class, 'show'])
     ->middleware('auth')

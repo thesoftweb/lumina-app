@@ -2,21 +2,25 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Clusters\FinanceReportsCluster;
+use App\Enums\NavGroup;
+use App\Filament\Clusters\ReportsCluster;
 use App\Services\Finance\CashFlow;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use UnitEnum;
 
 /** Fluxo de caixa: previsão do saldo nos próximos meses e o realizado dos últimos meses. */
 class CashFlowPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 5;
 
-    protected static ?string $cluster = FinanceReportsCluster::class;
+    protected static ?string $cluster = ReportsCluster::class;
+
+    protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
 
     protected static ?string $navigationLabel = 'Fluxo de caixa';
 

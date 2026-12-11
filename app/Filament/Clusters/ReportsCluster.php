@@ -10,16 +10,19 @@ use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
-/** Relatórios do financeiro: fluxo de caixa e resultado do mês. */
-class FinanceReportsCluster extends Cluster
+/**
+ * Todos os relatórios num item só do menu, numa lista lateral separada por área
+ * (o $navigationGroup de cada relatório vira a seção).
+ */
+class ReportsCluster extends Cluster
 {
     use OpensFirstAllowedItem;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
+    protected static string|UnitEnum|null $navigationGroup = NavGroup::Admin;
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $navigationLabel = 'Relatórios';
 
@@ -27,5 +30,5 @@ class FinanceReportsCluster extends Cluster
 
     protected static ?string $slug = 'relatorios';
 
-    protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Top;
+    protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Start;
 }
