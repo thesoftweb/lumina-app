@@ -8,8 +8,8 @@ ficar nos próximos meses.
 | Etapa | Situação |
 | --- | --- |
 | PR 1: Base e contas a pagar | Feito |
-| PR 2: Recebimentos no caixa | A fazer |
-| PR 3: Previsibilidade e relatórios | A fazer |
+| PR 2: Recebimentos no caixa | Feito |
+| PR 3: Previsibilidade e relatórios | Feito |
 
 ## Decisões
 
@@ -138,6 +138,59 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
   seção da Resend).
 - **Contas e saldos:** "Extrato" mostra as entradas e saídas de cada conta.
 
+### Recebimentos no caixa
+
+- **Toda baixa de fatura entra sozinha numa conta:**
+  - **Dinheiro:** entra no Caixa.
+  - **PIX, boleto ou cartão pagos pela cobrança do Asaas:** entram no Asaas. A taxa do Asaas (valor menos o valor
+    líquido) vira saída na categoria *Taxas bancárias e do Asaas*.
+  - **Cartão na maquininha:** entra na PagBank no dia do repasse (débito D+1, crédito D+30, conforme a conta). A
+    taxa vira saída em *Taxas de cartão*. Até o repasse, o valor aparece em "A receber".
+  - **PIX direto, transferência e cheque:** entram no primeiro banco (Cora).
+- **Na tela da fatura**, "Receber pagamento" tem o campo **"Entrou na conta"**. Ele sugere a conta pela forma de
+  pagamento, e a secretaria pode trocar.
+- **Desfazer ou estornar o pagamento, ou excluir a fatura,** tira a entrada do caixa.
+- **Categoria da entrada:** vem do tipo da fatura (mensalidade, matrícula, material, evento; o resto em *Outras
+  receitas*).
+- **Na tela "Contas e saldos":**
+  - **"Receita avulsa":** dinheiro sem fatura (uniforme, aluguel de espaço, doação).
+  - **"Transferência":** saque do Asaas para a Cora, depósito do caixa no banco. Não conta como receita nem despesa.
+  - **"Ajustar saldo"** (em cada conta): informe o saldo do extrato num dia. O sistema lança a diferença com o
+    motivo.
+  - **"Mais › Importar recebimentos":** lança as baixas antigas que ainda não estão em nenhuma conta. A migração já
+    faz isso uma vez.
+- **No extrato,** os lançamentos feitos à mão podem ser excluídos. Os automáticos se corrigem pela fatura ou pela
+  conta a pagar.
+
+### Previsão e relatórios
+
+- **Financeiro › Fluxo de caixa** (3, 6 ou 12 meses):
+  - **Ponto de partida:** o saldo de hoje de todas as contas ativas.
+  - **Entradas previstas:**
+    - faturas em aberto, no dia do vencimento;
+    - mensalidades das matrículas ativas que ainda não têm fatura, estimadas pelo valor da última mensalidade e
+      pelo dia de pagamento da matrícula, até o fim do ano letivo;
+    - repasses futuros do cartão.
+  - **Saídas previstas:** contas a pagar em aberto (as vencidas contam hoje) e contas fixas, inclusive as ainda não
+    lançadas.
+  - **Duas linhas:**
+    - **"Se todos pagarem":** soma tudo, inclusive as faturas vencidas.
+    - **"Esperado":** desconta das faturas a vencer a inadimplência histórica e não conta as vencidas.
+  - **Alerta:** aparece quando o saldo esperado fica negativo, com o dia e o menor valor.
+  - **Abaixo:** tabela por mês e o realizado dos últimos 6 meses.
+- **Financeiro › Resultado do mês:**
+  - **O que mostra:** receitas menos despesas por categoria, mês a mês, com o total do ano e o ano anterior.
+  - **Regime de caixa:** conta a data em que o dinheiro entrou ou saiu. Transferências e ajustes de saldo não
+    entram.
+  - **"Exportar Excel":** baixa a tabela.
+  - **Indicadores:**
+    - **inadimplência:** quanto das faturas vencidas nos últimos 12 meses não foi pago até 30 dias depois do
+      vencimento;
+    - **custo por aluno:** despesas do mês passado ÷ matrículas ativas;
+    - **peso da folha:** grupo Pessoal ÷ receitas, nos últimos 12 meses;
+    - **despesas que mais cresceram:** média dos últimos 3 meses contra os 3 anteriores.
+- **Painel:** também mostra o menor saldo previsto nos próximos 3 meses.
+
 ### Agendamentos (cron do servidor rodando `schedule:run`)
 
 | Horário | Comando | O que faz |
@@ -154,4 +207,13 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
   sistema).
 - Telas: `app/Filament/Resources/Bills`, `BillRecurrences`, `FinancialAccounts`, `AccountPlans`, `Suppliers`;
   painel: `App\Filament\Widgets\BillsOverviewWidget`.
-- Testes: `tests/Feature/FinanceBillsTest.php`.
+- Recebimentos: `App\Services\Finance\InvoicePaymentLedger` (chamado pelos eventos do `InvoicePayment`); taxa do
+  Asaas em `PaymentSynchronizer::feeFor()`.
+- Lançamentos manuais: `App\Services\Finance\CashMovements` e
+  `App\Filament\Resources\FinancialAccounts\Actions\CashActions`.
+- Previsão: `App\Services\Finance\CashFlow`; inadimplência: `App\Services\Finance\DelinquencyRate`; resultado e
+  indicadores: `App\Services\Finance\MonthlyResult`.
+- Telas: `App\Filament\Pages\CashFlowPage` (gráfico em `App\Filament\Widgets\CashProjectionChart`) e
+  `App\Filament\Pages\MonthlyResultPage`.
+- Testes: `tests/Feature/FinanceBillsTest.php`, `tests/Feature/FinanceCashTest.php` e
+  `tests/Feature/FinanceForecastTest.php`.

@@ -95,6 +95,20 @@ class PaymentSynchronizer
     }
 
     /**
+     * Taxa do Asaas no recebimento (valor - valor líquido). Baixa em dinheiro não tem taxa.
+     *
+     * @param  array<string, mixed>  $asaasPayment
+     */
+    public static function feeFor(array $asaasPayment): float
+    {
+        if (($asaasPayment['status'] ?? null) === 'RECEIVED_IN_CASH' || ! isset($asaasPayment['value'], $asaasPayment['netValue'])) {
+            return 0.0;
+        }
+
+        return max(0.0, round((float) $asaasPayment['value'] - (float) $asaasPayment['netValue'], 2));
+    }
+
+    /**
      * Decide o que fazer com a fatura, sem gravar nada.
      *
      * @param  array<string, mixed>  $asaasPayment
@@ -403,6 +417,7 @@ class PaymentSynchronizer
                     'asaas_payment_id' => $asaasId,
                     'asaas_sync_status' => 'synced',
                     'asaas_synced_at' => now(),
+                    'fee_amount' => self::feeFor($asaasPayment),
                 ],
             );
         }
