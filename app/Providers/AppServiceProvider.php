@@ -5,8 +5,9 @@ namespace App\Providers;
 use App\Models\AcademicYear;
 use App\Models\AccountPlan;
 use App\Models\AssistantDocument;
-use App\Models\Schedule;
 use App\Models\Attendance;
+use App\Models\Bill;
+use App\Models\BillRecurrence;
 use App\Models\ClassDiary;
 use App\Models\Classroom;
 use App\Models\ClassroomSubject;
@@ -14,25 +15,28 @@ use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Enrollment;
 use App\Models\Event;
+use App\Models\FinancialAccount;
+use App\Models\FinancialMovement;
 use App\Models\Grade;
 use App\Models\Invoice;
 use App\Models\IssuedDocument;
 use App\Models\KnowledgeItem;
 use App\Models\LessonPlan;
+use App\Models\Level;
 use App\Models\Plan;
+use App\Models\Schedule;
 use App\Models\SchoolItem;
 use App\Models\Student;
 use App\Models\StudentPickupAuthorization;
+use App\Models\Subject;
 use App\Models\Supplier;
 use App\Models\Teacher;
-use App\Models\Level;
-use App\Models\Subject;
 use App\Models\Term;
 use App\Models\TranscriptYear;
 use App\Models\User;
 use App\Observers\EnrollmentObserver;
-use App\Policies\AdminOnlyPolicy;
 use App\Policies\AdministrativePolicy;
+use App\Policies\AdminOnlyPolicy;
 use App\Policies\AttendancePolicy;
 use App\Policies\ClassDiaryPolicy;
 use App\Policies\ClassroomPolicy;
@@ -99,15 +103,19 @@ class AppServiceProvider extends ServiceProvider
             SchoolItem::class,
             KnowledgeItem::class,
             AssistantDocument::class,
+            AccountPlan::class,
+            Supplier::class,
+            Bill::class,
+            BillRecurrence::class,
+            FinancialAccount::class,
+            FinancialMovement::class,
         ] as $model) {
             Gate::policy($model, AdministrativePolicy::class);
         }
 
         foreach ([
-            AccountPlan::class,
             Company::class,
             Plan::class,
-            Supplier::class,
             User::class,
         ] as $model) {
             Gate::policy($model, AdminOnlyPolicy::class);

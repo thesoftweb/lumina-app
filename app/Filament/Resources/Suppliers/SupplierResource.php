@@ -11,13 +11,12 @@ use App\Filament\Resources\Suppliers\Pages\ViewSupplier;
 use App\Filament\Resources\Suppliers\Schemas\SupplierForm;
 use App\Filament\Resources\Suppliers\Schemas\SupplierInfolist;
 use App\Filament\Resources\Suppliers\Tables\SuppliersTable;
+use App\Models\Supplier;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use App\Models\Supplier;
-use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class SupplierResource extends Resource
@@ -32,11 +31,13 @@ class SupplierResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $navigationLabel = 'Fornecedores';
+    protected static ?string $navigationLabel = 'Fornecedores e funcionários';
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?string $modelLabel = 'Fornecedores';
+    protected static ?string $modelLabel = 'favorecido';
+
+    protected static ?string $pluralModelLabel = 'fornecedores e funcionários';
 
     public static function form(Schema $schema): Schema
     {

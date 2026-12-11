@@ -1,10 +1,14 @@
 <?php
 
 use App\Filament\Resources\AcademicYears\AcademicYearResource;
+use App\Filament\Resources\AccountPlans\AccountPlanResource;
 use App\Filament\Resources\AssistantDocuments\AssistantDocumentResource;
+use App\Filament\Resources\BillRecurrences\BillRecurrenceResource;
+use App\Filament\Resources\Bills\BillResource;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
+use App\Filament\Resources\FinancialAccounts\FinancialAccountResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\IssuedDocuments\IssuedDocumentResource;
 use App\Filament\Resources\KnowledgeItems\KnowledgeItemResource;
@@ -51,9 +55,15 @@ return [
         KnowledgeItemResource::class => $office,
         AssistantDocumentResource::class => $office,
 
-        // Direção: preços, contas a pagar, dados da empresa e usuários
+        // Financeiro: admin e secretaria lançam, dão baixa e veem saldos
+        BillResource::class => $office,
+        BillRecurrenceResource::class => $office,
+        FinancialAccountResource::class => $office,
+        AccountPlanResource::class => $office,
+        SupplierResource::class => $office,
+
+        // Direção: preços, dados da empresa e usuários
         PlanResource::class => $adminOnly,
-        SupplierResource::class => $adminOnly,
         CompanyResource::class => $adminOnly,
         UserResource::class => $adminOnly,
     ],

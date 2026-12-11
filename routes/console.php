@@ -18,3 +18,13 @@ Schedule::command('asaas:reconcile', ['--since' => now()->subYear()->toDateStrin
 Schedule::command('events:cancel-expired')
     ->dailyAt('01:00')
     ->withoutOverlapping();
+
+// Contas fixas (aluguel, salários...): mantém geradas as contas a pagar dos próximos 3 meses.
+Schedule::command('finance:generate-recurring')
+    ->dailyAt('00:30')
+    ->withoutOverlapping();
+
+// Resumo das contas a pagar vencidas e a vencer, por e-mail, para admin e secretaria (só se houver alguma).
+Schedule::command('finance:due-bills-digest')
+    ->dailyAt('07:00')
+    ->withoutOverlapping();

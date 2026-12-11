@@ -9,11 +9,11 @@ Grupos e ordem definidos em `app/Enums/NavGroup.php` (a ordem dos `case` é a or
 | (sem grupo) | Painel, Meu perfil (professor) |
 | Sala de aula | Fazer chamada, Lançar notas, Diário de classe, Planos de aula, Aniversariantes |
 | Acadêmico | Alunos, Turmas, Matrículas, Rematrículas, Boletins, Frequências, Agendas |
-| Financeiro | Faturas, Planos e mensalidades, Eventos e contribuições |
-| Cadastros | Clientes, Professores, Fornecedores |
+| Financeiro | Faturas, Contas a pagar, Contas fixas, Contas e saldos, Inadimplência, Planos e mensalidades, Eventos e contribuições |
+| Cadastros | Clientes, Professores, Fornecedores e funcionários |
 | Documentos | Documentos emitidos |
 | Atendimento | Base de conhecimento, Documentos para envio |
-| Configurações | Empresa, Ano letivo, Bimestres, Níveis, Disciplinas |
+| Configurações | Empresa, Ano letivo, Bimestres, Níveis, Disciplinas, Plano de contas |
 | Administração | Usuários |
 
 Critérios: grupos por tarefa (o professor usa "Sala de aula" todo dia; secretaria usa "Acadêmico"), itens mais usados primeiro, ícone exclusivo por item.
@@ -28,8 +28,8 @@ O sistema tem três papéis, criados pelo `RolePermissionSeeder`. Quem tinha o a
 
 | Papel | Quem é | Em resumo |
 | --- | --- | --- |
-| `admin` | Direção / gestão | Acesso total. É o único que exclui registros, gerencia usuários e papéis, altera os dados da empresa (inclusive a chave do Asaas), os planos e mensalidades (preços) e os fornecedores. |
-| `secretary` | Secretaria escolar | Rotina da escola: matrículas, alunos, responsáveis, cobranças, documentos e estrutura do ano letivo. Cadastra e edita, mas não exclui. Consulta o pedagógico sem alterar. |
+| `admin` | Direção / gestão | Acesso total. É o único que exclui registros, gerencia usuários e papéis, altera os dados da empresa (inclusive a chave do Asaas), e os planos e mensalidades (preços). |
+| `secretary` | Secretaria escolar | Rotina da escola: matrículas, alunos, responsáveis, cobranças, contas a pagar e caixa, documentos e estrutura do ano letivo. Cadastra e edita, mas não exclui. Consulta o pedagógico sem alterar. |
 | `teacher` | Professor | Só as próprias turmas: chamada, notas, diário de classe, planos de aula, boletins e aniversariantes. Precisa estar vinculado a um cadastro de professor para entrar no painel; o acesso é criado no cadastro do professor (veja `docs/ACESSO_DO_PROFESSOR.md`). |
 
 | Área | `admin` | `secretary` | `teacher` |
@@ -38,7 +38,8 @@ O sistema tem três papéis, criados pelo `RolePermissionSeeder`. Quem tinha o a
 | Alunos | total | ver, cadastrar, editar | ver os das suas turmas |
 | Clientes (responsáveis financeiros) | total | ver, cadastrar, editar | — |
 | Faturas (cobranças dos alunos) | total | ver, gerar, editar | — |
-| Planos e mensalidades, Fornecedores | total | — | — |
+| Contas a pagar, contas fixas, contas e saldos, plano de contas, fornecedores e funcionários | total | ver, lançar, dar baixa, editar | — |
+| Planos e mensalidades | total | — | — |
 | Turmas | total | ver, cadastrar, editar | ver as suas |
 | Professores | total | ver, cadastrar, editar | o próprio cadastro |
 | Ano letivo, Bimestres, Níveis, Disciplinas | total | ver, cadastrar, editar | — |
@@ -53,7 +54,7 @@ O sistema tem três papéis, criados pelo `RolePermissionSeeder`. Quem tinha o a
 | Excluir registros | sim | não | só os próprios lançamentos |
 
 Onde cada regra mora:
-- Policies em `app/Policies`. `AdministrativePolicy` (secretaria e admin; só o admin exclui) cobre os cadastros da secretaria; `AdminOnlyPolicy` cobre usuários, empresa, planos, fornecedores e plano de contas. O mapeamento está em `AppServiceProvider::boot()`.
+- Policies em `app/Policies`. `AdministrativePolicy` (secretaria e admin; só o admin exclui) cobre os cadastros da secretaria; `AdminOnlyPolicy` cobre usuários, empresa e planos. O mapeamento está em `AppServiceProvider::boot()`.
 - Entrada no painel: `User::canAccessPanel()`.
 - Páginas: `canAccess()` de cada Page (`ReportCards`, `TakeAttendance`, `Gradebook`, ...).
 - O teste `RolesTest` descreve esta tabela; ao mudar um acesso, atualize os dois.

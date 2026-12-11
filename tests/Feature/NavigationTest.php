@@ -29,9 +29,9 @@ class NavigationTest extends TestCase
         $groups = $this->navigationFor('admin');
 
         $this->assertSame(['Alunos', 'Turmas', 'Matrículas', 'Rematrículas', 'Boletins', 'Frequências', 'Agendas'], $groups['Acadêmico']);
-        $this->assertSame(['Faturas', 'Inadimplência', 'Planos e mensalidades', 'Eventos e contribuições'], $groups['Financeiro']);
-        $this->assertSame(['Clientes', 'Professores', 'Fornecedores'], $groups['Cadastros']);
-        $this->assertSame(['Empresa', 'Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas'], $groups['Configurações']);
+        $this->assertSame(['Faturas', 'Contas a pagar', 'Contas fixas', 'Contas e saldos', 'Inadimplência', 'Planos e mensalidades', 'Eventos e contribuições'], $groups['Financeiro']);
+        $this->assertSame(['Clientes', 'Professores', 'Fornecedores e funcionários'], $groups['Cadastros']);
+        $this->assertSame(['Empresa', 'Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas', 'Plano de contas'], $groups['Configurações']);
         $this->assertSame(['Base de conhecimento', 'Documentos para envio'], $groups['Atendimento']);
     }
 
@@ -54,11 +54,11 @@ class NavigationTest extends TestCase
 
         $this->assertSame(['Diário de classe', 'Planos de aula'], $groups['Sala de aula']);
         $this->assertSame(['Alunos', 'Turmas', 'Matrículas', 'Rematrículas', 'Boletins', 'Frequências', 'Agendas'], $groups['Acadêmico']);
-        $this->assertSame(['Faturas', 'Inadimplência', 'Eventos e contribuições'], $groups['Financeiro']);
-        $this->assertSame(['Clientes', 'Professores'], $groups['Cadastros']);
+        $this->assertSame(['Faturas', 'Contas a pagar', 'Contas fixas', 'Contas e saldos', 'Inadimplência', 'Eventos e contribuições'], $groups['Financeiro']);
+        $this->assertSame(['Clientes', 'Professores', 'Fornecedores e funcionários'], $groups['Cadastros']);
         $this->assertSame(['Documentos emitidos'], $groups['Documentos']);
         $this->assertSame(['Base de conhecimento', 'Documentos para envio'], $groups['Atendimento']);
-        $this->assertSame(['Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas'], $groups['Configurações']);
+        $this->assertSame(['Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas', 'Plano de contas'], $groups['Configurações']);
         $this->assertArrayNotHasKey('Administração', $groups);
     }
 
