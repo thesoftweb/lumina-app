@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <form wire:submit="save" class="max-w-xl space-y-6">
+    <form wire:submit="save" class="lm-stack lm-narrow">
         {{ $this->form }}
 
         <x-filament::button type="submit" icon="heroicon-o-check">

@@ -34,7 +34,16 @@ Funciona porque o CSS do Filament fica dentro de `@layer`, e as regras fora de l
 fundo ou borda de algo que tem estado, defina os estados também.
 
 Pela mesma razão, classes utilitárias do Tailwind (`grid`, `p-4`, `text-sm`) **não funcionam** em views próprias:
-o CSS do Filament só traz o que os componentes dele usam. Use as classes do `theme.css`/`reports.css` ou crie novas.
+o CSS do Filament só traz o que os componentes dele usam. Em view própria, prefira os componentes do Filament
+(`x-filament::section`, `button`, `callout`, `input`, `empty-state`) e, para o layout, as classes `lm-*` do
+`theme.css`:
+- `lm-stack`, `lm-grid`, `lm-filters`: empilhar blocos, grade de cartões e filtros lado a lado;
+- `lm-card`: cartão com borda;
+- `lm-table`: tabela simples;
+- `lm-list`: lista de linhas;
+- `lm-muted`, `lm-strong`: texto secundário e destaque.
+
+Os relatórios usam as classes `rp-*` do `reports.css`.
 
 ## O que não muda
 

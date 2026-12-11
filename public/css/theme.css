@@ -353,6 +353,46 @@ input[type='radio'].fi-radio-input {
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
 }
 
+/* ---------- Telas próprias (classes lm-*) ----------
+ * O CSS do Filament não traz as classes utilitárias do Tailwind (grid, p-4, text-sm...). Views feitas à mão usam
+ * estas classes ou componentes do Filament (x-filament::section, button, callout, input...).
+ */
+
+.lm-stack { display: flex; flex-direction: column; gap: 1.5rem; }
+.lm-stack--tight { gap: 0.75rem; }
+.lm-narrow { max-width: 36rem; }
+.lm-actions-end { display: flex; justify-content: flex-end; }
+
+.lm-filters { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); max-width: 40rem; }
+.lm-field { display: flex; flex-direction: column; gap: 0.5rem; }
+.lm-field-label { font-size: 0.875rem; font-weight: 500; color: var(--lm-text); }
+
+.lm-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+
+.lm-card { padding: 1rem; border-radius: var(--radius-xl); background: var(--lm-surface); outline: 1px solid var(--lm-border); }
+.lm-card--soft { background: var(--lm-surface-soft); }
+.lm-card--flush { padding: 0; overflow: hidden; }
+.lm-card-title { font-weight: 600; color: var(--lm-text); }
+.lm-card-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+
+.lm-scroll { overflow-x: auto; }
+.lm-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.lm-table th { padding: 0.625rem 1rem; text-align: left; font-size: 0.75rem; font-weight: 500; color: var(--lm-text-soft); background: var(--lm-surface-soft); border-bottom: 1px solid var(--lm-border); white-space: nowrap; }
+.lm-table td { padding: 0.5rem 1rem; border-bottom: 1px solid var(--lm-border); color: var(--lm-text); vertical-align: middle; }
+.lm-table tbody tr:last-child td { border-bottom: 0; }
+.lm-table .lm-center { text-align: center; width: 1%; }
+.lm-table .lm-wide { min-width: 16rem; }
+
+.lm-list { display: flex; flex-direction: column; }
+.lm-list-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--lm-border); font-size: 0.875rem; color: var(--lm-text); }
+.lm-list-row:last-child { border-bottom: 0; }
+.lm-list-row .lm-muted { margin-inline-start: 0.375rem; }
+
+.lm-strong { font-weight: 500; color: var(--lm-text); }
+.lm-muted { font-size: 0.875rem; color: var(--lm-text-soft); }
+.lm-nowrap { white-space: nowrap; }
+.lm-pre { white-space: pre-line; font-size: 0.875rem; margin-block: 0.25rem; color: var(--lm-text); }
+
 /* ---------- Barra de rolagem discreta ---------- */
 
 .fi-sidebar-nav {
