@@ -45,6 +45,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->assets([
                 Css::make('enrollment-wizard', asset('css/enrollment-wizard.css')),
+                Css::make('reports', asset('css/reports.css')),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

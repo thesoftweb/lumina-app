@@ -2,7 +2,8 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Clusters\FinanceReportsCluster;
+use App\Enums\NavGroup;
+use App\Filament\Clusters\ReportsCluster;
 use App\Models\FinancialMovement;
 use App\Services\Finance\MonthlyResult;
 use BackedEnum;
@@ -14,15 +15,18 @@ use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use UnitEnum;
 
 /** Resultado do mês (DRE simples, regime de caixa) e indicadores do financeiro. */
 class MonthlyResultPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 6;
 
-    protected static ?string $cluster = FinanceReportsCluster::class;
+    protected static ?string $cluster = ReportsCluster::class;
+
+    protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
 
     protected static ?string $navigationLabel = 'Resultado do mês';
 

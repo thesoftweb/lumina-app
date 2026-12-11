@@ -9,9 +9,9 @@ Grupos e ordem definidos em `app/Enums/NavGroup.php` (a ordem dos `case` é a or
 | (sem grupo) | Painel, Meu perfil (professor) |
 | Sala de aula | Fazer chamada, Lançar notas, Diário de classe, Planos de aula, Aniversariantes |
 | Acadêmico | Alunos, Turmas, **Matrículas** (cluster), Boletins, Frequências, Agendas, Documentos emitidos |
-| Financeiro | Faturas, Inadimplência, **Contas a pagar** (cluster), Contas e saldos, **Relatórios** (cluster), Eventos e contribuições |
+| Financeiro | Faturas, Inadimplência, **Contas a pagar** (cluster), Contas e saldos, Eventos e contribuições |
 | Cadastros | Clientes, Professores, Fornecedores e funcionários |
-| Administração | **Configurações** (cluster) |
+| Gestão | **Relatórios** (cluster), **Configurações** (cluster) |
 
 Critérios: grupos por tarefa (o professor usa "Sala de aula" todo dia; secretaria usa "Acadêmico"), itens mais usados primeiro, ícone exclusivo por item.
 
@@ -24,8 +24,8 @@ O que se abre pouco fica dentro de um cluster: um único item no menu, com as te
 | --- | --- | --- |
 | Matrículas (`EnrollmentsCluster`) | Matrículas, Rematrículas | no topo |
 | Contas a pagar (`PayablesCluster`) | Contas a pagar, Contas fixas. O contador de vencidas aparece no item do menu. | no topo |
-| Relatórios (`FinanceReportsCluster`) | Fluxo de caixa, Resultado do mês | no topo |
-| Configurações (`SettingsCluster`) | **Administração:** Empresa, Usuários. **Acadêmico:** Ano letivo, Bimestres, Níveis, Disciplinas. **Financeiro:** Planos e mensalidades, Plano de contas. **Atendimento:** Base de conhecimento, Documentos para envio. | lista lateral, separada pelo `$navigationGroup` de cada tela |
+| Relatórios (`ReportsCluster`) | **Acadêmico:** Lista de alunos, Frequência. **Eventos:** Contribuições de eventos. **Financeiro:** Fechamento do caixa, Fluxo de caixa, Resultado do mês. Ver `docs/RELATORIOS.md`. | lista lateral, separada pelo `$navigationGroup` de cada tela |
+| Configurações (`SettingsCluster`) | **Gestão:** Empresa, Usuários. **Acadêmico:** Ano letivo, Bimestres, Níveis, Disciplinas. **Financeiro:** Planos e mensalidades, Plano de contas. **Atendimento:** Base de conhecimento, Documentos para envio. | lista lateral, separada pelo `$navigationGroup` de cada tela |
 
 - **Permissões:** cada aba continua com a própria regra. O cluster só mostra as abas que o perfil pode abrir e
   só aparece no menu se houver ao menos uma. Quem digita o endereço de um cluster sem acesso recebe 403
@@ -33,8 +33,8 @@ O que se abre pouco fica dentro de um cluster: um único item no menu, com as te
 - **Endereços:** as telas de um cluster ficam sob o endereço dele, por exemplo `/admin/configuracoes/...`,
   `/admin/pagamentos/...`, `/admin/relatorios/...` e `/admin/matriculas/...`. Use sempre `Resource::getUrl()` ou
   `Page::getUrl()`, nunca o endereço escrito à mão.
-- **Tela nova num cluster:** defina `$cluster`. Nas abas do topo, não defina `$navigationGroup`; no cluster de
-  Configurações, use o grupo para escolher a seção da lista lateral. A ordem vem do `$navigationSort`.
+- **Tela nova num cluster:** defina `$cluster`. Nas abas do topo, não defina `$navigationGroup`; nos clusters de
+  Relatórios e Configurações, use o grupo para escolher a seção da lista lateral. A ordem vem do `$navigationSort`.
 
 Regras do Filament 4 que importam aqui:
 - O grupo não pode ter ícone se os itens têm ícone (gera exceção). Por isso o enum só tem rótulo.
@@ -57,7 +57,7 @@ O sistema tem três papéis, criados pelo `RolePermissionSeeder`. Quem tinha o a
 | Clientes (responsáveis financeiros) | total | ver, cadastrar, editar | — |
 | Faturas (cobranças dos alunos) | total | ver, gerar, editar | — |
 | Contas a pagar, contas fixas, contas e saldos, plano de contas, fornecedores e funcionários | total | ver, lançar, dar baixa, editar | — |
-| Fluxo de caixa, Resultado do mês | sim | sim | — |
+| Relatórios (lista de alunos, frequência, contribuições de eventos, fechamento do caixa, fluxo de caixa, resultado do mês) | sim | sim | — |
 | Planos e mensalidades | total | — | — |
 | Turmas | total | ver, cadastrar, editar | ver as suas |
 | Professores | total | ver, cadastrar, editar | o próprio cadastro |

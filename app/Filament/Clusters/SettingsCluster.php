@@ -22,7 +22,7 @@ class SettingsCluster extends Cluster
 
     protected static string|UnitEnum|null $navigationGroup = NavGroup::Admin;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $navigationLabel = 'Configurações';
 

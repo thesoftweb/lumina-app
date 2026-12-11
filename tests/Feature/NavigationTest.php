@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Filament\Clusters\EnrollmentsCluster;
-use App\Filament\Clusters\FinanceReportsCluster;
 use App\Filament\Clusters\PayablesCluster;
+use App\Filament\Clusters\ReportsCluster;
 use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Pages\CashFlowPage;
 use App\Filament\Resources\AcademicYears\AcademicYearResource;
@@ -30,7 +30,7 @@ class NavigationTest extends TestCase
         $groups = $this->navigationFor('admin');
 
         $this->assertSame(
-            ['Sala de aula', 'Acadêmico', 'Financeiro', 'Cadastros', 'Administração'],
+            ['Sala de aula', 'Acadêmico', 'Financeiro', 'Cadastros', 'Gestão'],
             array_values(array_filter(array_keys($groups))),
         );
     }
@@ -40,9 +40,9 @@ class NavigationTest extends TestCase
         $groups = $this->navigationFor('admin');
 
         $this->assertSame(['Alunos', 'Turmas', 'Matrículas', 'Boletins', 'Frequências', 'Agendas', 'Documentos emitidos'], $groups['Acadêmico']);
-        $this->assertSame(['Faturas', 'Inadimplência', 'Contas a pagar', 'Contas e saldos', 'Relatórios', 'Eventos e contribuições'], $groups['Financeiro']);
+        $this->assertSame(['Faturas', 'Inadimplência', 'Contas a pagar', 'Contas e saldos', 'Eventos e contribuições'], $groups['Financeiro']);
         $this->assertSame(['Clientes', 'Professores', 'Fornecedores e funcionários'], $groups['Cadastros']);
-        $this->assertSame(['Configurações'], $groups['Administração']);
+        $this->assertSame(['Relatórios', 'Configurações'], $groups['Gestão']);
     }
 
     public function test_teacher_only_sees_classroom_and_academic_items(): void
@@ -54,7 +54,7 @@ class NavigationTest extends TestCase
         $this->assertNotContains('Rematrículas', $groups['Acadêmico']);
         $this->assertContains('Fazer chamada', $groups['Sala de aula']);
         $this->assertContains('Lançar notas', $groups['Sala de aula']);
-        $this->assertArrayNotHasKey('Administração', $groups);
+        $this->assertArrayNotHasKey('Gestão', $groups);
         $this->assertArrayNotHasKey('Configurações', $groups);
     }
 
@@ -64,9 +64,9 @@ class NavigationTest extends TestCase
 
         $this->assertSame(['Diário de classe', 'Planos de aula'], $groups['Sala de aula']);
         $this->assertSame(['Alunos', 'Turmas', 'Matrículas', 'Boletins', 'Frequências', 'Agendas', 'Documentos emitidos'], $groups['Acadêmico']);
-        $this->assertSame(['Faturas', 'Inadimplência', 'Contas a pagar', 'Contas e saldos', 'Relatórios', 'Eventos e contribuições'], $groups['Financeiro']);
+        $this->assertSame(['Faturas', 'Inadimplência', 'Contas a pagar', 'Contas e saldos', 'Eventos e contribuições'], $groups['Financeiro']);
         $this->assertSame(['Clientes', 'Professores', 'Fornecedores e funcionários'], $groups['Cadastros']);
-        $this->assertSame(['Configurações'], $groups['Administração']);
+        $this->assertSame(['Relatórios', 'Configurações'], $groups['Gestão']);
     }
 
     public function test_clusters_group_their_screens_and_hide_what_the_profile_cannot_open(): void
@@ -74,14 +74,18 @@ class NavigationTest extends TestCase
         $this->navigationFor('admin');
 
         $this->assertSame([
-            'Administração' => ['Empresa', 'Usuários'],
+            'Gestão' => ['Empresa', 'Usuários'],
             'Acadêmico' => ['Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas'],
             'Financeiro' => ['Planos e mensalidades', 'Plano de contas'],
             'Atendimento' => ['Base de conhecimento', 'Documentos para envio'],
         ], $this->subNavigation(ListAcademicYears::class));
         $this->assertSame(['' => ['Matrículas', 'Rematrículas']], $this->subNavigation(ListEnrollments::class));
         $this->assertSame(['' => ['Contas a pagar', 'Contas fixas']], $this->subNavigation(ManageBills::class));
-        $this->assertSame(['' => ['Fluxo de caixa', 'Resultado do mês']], $this->subNavigation(CashFlowPage::class));
+        $this->assertSame([
+            'Acadêmico' => ['Lista de alunos', 'Frequência'],
+            'Eventos' => ['Contribuições de eventos'],
+            'Financeiro' => ['Fechamento do caixa', 'Fluxo de caixa', 'Resultado do mês'],
+        ], $this->subNavigation(CashFlowPage::class));
 
         $this->get(SettingsCluster::getUrl())->assertRedirect(CompanyResource::getUrl());
     }
@@ -104,7 +108,7 @@ class NavigationTest extends TestCase
     {
         $this->navigationFor('teacher');
 
-        foreach ([SettingsCluster::class, PayablesCluster::class, FinanceReportsCluster::class, EnrollmentsCluster::class] as $cluster) {
+        foreach ([SettingsCluster::class, PayablesCluster::class, ReportsCluster::class, EnrollmentsCluster::class] as $cluster) {
             $this->get($cluster::getUrl())->assertForbidden();
         }
     }

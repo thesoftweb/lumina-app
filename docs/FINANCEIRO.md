@@ -164,7 +164,7 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
 
 ### Previsão e relatórios
 
-- **Financeiro › Relatórios › Fluxo de caixa** (3, 6 ou 12 meses):
+- **Gestão › Relatórios › Fluxo de caixa** (3, 6 ou 12 meses):
   - **Ponto de partida:** o saldo de hoje de todas as contas ativas.
   - **Entradas previstas:**
     - faturas em aberto, no dia do vencimento;
@@ -178,7 +178,7 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
     - **"Esperado":** desconta das faturas a vencer a inadimplência histórica e não conta as vencidas.
   - **Alerta:** aparece quando o saldo esperado fica negativo, com o dia e o menor valor.
   - **Abaixo:** tabela por mês e o realizado dos últimos 6 meses.
-- **Financeiro › Relatórios › Resultado do mês:**
+- **Gestão › Relatórios › Resultado do mês:**
   - **O que mostra:** receitas menos despesas por categoria, mês a mês, com o total do ano e o ano anterior.
   - **Regime de caixa:** conta a data em que o dinheiro entrou ou saiu. Transferências e ajustes de saldo não
     entram.

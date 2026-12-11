@@ -16,7 +16,7 @@ enum NavGroup: string implements HasLabel
     case Finance = 'Financeiro';
     case Registry = 'Cadastros';
     case Service = 'Atendimento';
-    case Admin = 'Administração';
+    case Admin = 'Gestão';
 
     public function getLabel(): string
     {
