@@ -106,6 +106,17 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
 
 - Importação do extrato bancário (OFX da Cora) para conferência automática.
 
+### Pendências de decisão
+
+- **Salários visíveis para a secretaria (aguardando a direção decidir).** Como a secretaria tem acesso completo ao
+  financeiro, ela vê os salários de cada funcionário: nas contas a pagar, nas contas fixas, no extrato das contas e na
+  linha *Pessoal* do resultado do mês.
+  - **Proposta:** deixar a categoria *Pessoal* (salários, encargos, 13º e férias, benefícios, pró-labore) visível só
+    para o admin.
+    - A secretaria não veria nem lançaria essas contas.
+    - Nos relatórios, veria só o total do grupo, sem o detalhe por funcionário.
+  - **Enquanto não houver decisão:** fica como está, com a secretaria vendo tudo.
+
 ## Como usar
 
 ### Primeiro acesso (depois de publicar)
