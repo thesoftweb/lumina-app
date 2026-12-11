@@ -1,14 +1,19 @@
 <x-filament-widgets::widget>
     <x-filament::section heading="Aniversariantes do mês">
-        <div class="space-y-2">
-            @forelse ($this->getStudents() as $student)
-                <div class="flex justify-between gap-4 border-b py-2">
-                    <span>{{ $student->name }} <small>({{ $student->enrollments->pluck('classroom.name')->filter()->join(', ') }})</small></span>
-                    <strong>{{ $student->date_of_birth->format('d/m') }} — {{ now()->year - $student->date_of_birth->year }} anos</strong>
-                </div>
-            @empty
-                <p>Nenhum aniversariante das suas turmas neste mês.</p>
-            @endforelse
-        </div>
+        @if ($this->getStudents()->isEmpty())
+            <p class="lm-muted">Nenhum aniversariante das suas turmas neste mês.</p>
+        @else
+            <ul class="lm-list">
+                @foreach ($this->getStudents() as $student)
+                    <li class="lm-list-row">
+                        <span>
+                            <span class="lm-strong">{{ $student->name }}</span>
+                            <span class="lm-muted">{{ $student->enrollments->pluck('classroom.name')->filter()->join(', ') }}</span>
+                        </span>
+                        <span class="lm-nowrap">{{ $student->date_of_birth->format('d/m') }} · {{ now()->year - $student->date_of_birth->year }} anos</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </x-filament::section>
 </x-filament-widgets::widget>
