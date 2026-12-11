@@ -4,7 +4,7 @@ namespace App\Filament\Resources\BillRecurrences;
 
 use App\Enums\Finance\BillStatus;
 use App\Enums\Finance\RecurrenceFrequency;
-use App\Enums\NavGroup;
+use App\Filament\Clusters\PayablesCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\BillRecurrences\Pages\ManageBillRecurrences;
 use App\Filament\Resources\Bills\Schemas\BillFields;
@@ -26,7 +26,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use UnitEnum;
 
 class BillRecurrenceResource extends Resource
 {
@@ -36,9 +35,9 @@ class BillRecurrenceResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPath;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
+    protected static ?int $navigationSort = 2;
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $cluster = PayablesCluster::class;
 
     protected static ?string $navigationLabel = 'Contas fixas';
 

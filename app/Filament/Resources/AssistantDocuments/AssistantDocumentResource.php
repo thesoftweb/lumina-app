@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AssistantDocuments;
 
 use App\Enums\NavGroup;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\AssistantDocuments\Pages\ManageAssistantDocuments;
 use App\Models\AcademicYear;
@@ -41,7 +42,9 @@ class AssistantDocumentResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = NavGroup::Service;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 10;
+
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Documentos para envio';
 

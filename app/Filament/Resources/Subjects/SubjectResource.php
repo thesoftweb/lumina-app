@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Subjects;
 
 use App\Enums\NavGroup;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\Subjects\Pages\ManageSubjects;
 use App\Models\Subject;
@@ -27,9 +28,11 @@ class SubjectResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Settings;
+    protected static string|UnitEnum|null $navigationGroup = NavGroup::Academic;
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 6;
+
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Disciplinas';
 

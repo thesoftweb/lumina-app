@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Bills;
 
-use App\Enums\NavGroup;
+use App\Filament\Clusters\PayablesCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\Bills\Pages\ManageBills;
 use App\Filament\Resources\Bills\Schemas\BillForm;
@@ -14,7 +14,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class BillResource extends Resource
 {
@@ -24,9 +23,9 @@ class BillResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCurrencyDollar;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
+    protected static ?int $navigationSort = 1;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?string $cluster = PayablesCluster::class;
 
     protected static ?string $navigationLabel = 'Contas a pagar';
 

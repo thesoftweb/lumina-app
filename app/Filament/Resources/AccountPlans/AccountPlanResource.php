@@ -4,6 +4,7 @@ namespace App\Filament\Resources\AccountPlans;
 
 use App\Enums\Finance\AccountPlanType;
 use App\Enums\NavGroup;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\AccountPlans\Pages\ManageAccountPlans;
 use App\Models\AccountPlan;
@@ -36,9 +37,11 @@ class AccountPlanResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedListBullet;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Settings;
+    protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 8;
+
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Plano de contas';
 

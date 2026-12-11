@@ -3,8 +3,8 @@
 namespace App\Filament\Pages;
 
 use App\Enums\CollectionChannel;
-use App\Enums\NavGroup;
 use App\Enums\ReenrollmentOutcome;
+use App\Filament\Clusters\EnrollmentsCluster;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
@@ -31,7 +31,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use UnitEnum;
 
 /**
  * Rematrículas pendentes: um aluno por linha, com o contato do responsável e o que já foi conversado.
@@ -44,9 +43,9 @@ class Reenrollments extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPathRoundedSquare;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Academic;
+    protected static ?int $navigationSort = 2;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?string $cluster = EnrollmentsCluster::class;
 
     protected static ?string $navigationLabel = 'Rematrículas';
 

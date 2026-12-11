@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Plans;
 
 use App\Enums\NavGroup;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
 use App\Filament\Resources\Plans\Pages\CreatePlan;
 use App\Filament\Resources\Plans\Pages\EditPlan;
@@ -29,7 +30,9 @@ class PlanResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 7;
+
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Planos e mensalidades';
 

@@ -6,6 +6,7 @@ use Filament\Support\Contracts\HasLabel;
 
 /**
  * Grupos do menu lateral. A ordem dos cases define a ordem no menu.
+ * Dentro do cluster de Configurações, os mesmos grupos separam as telas na lista lateral.
  * Não definir ícone no grupo: o Filament não aceita ícone no grupo e nos itens ao mesmo tempo.
  */
 enum NavGroup: string implements HasLabel
@@ -14,9 +15,7 @@ enum NavGroup: string implements HasLabel
     case Academic = 'Acadêmico';
     case Finance = 'Financeiro';
     case Registry = 'Cadastros';
-    case Documents = 'Documentos';
     case Service = 'Atendimento';
-    case Settings = 'Configurações';
     case Admin = 'Administração';
 
     public function getLabel(): string

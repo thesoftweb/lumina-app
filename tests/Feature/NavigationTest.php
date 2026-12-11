@@ -2,12 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Clusters\EnrollmentsCluster;
+use App\Filament\Clusters\FinanceReportsCluster;
+use App\Filament\Clusters\PayablesCluster;
+use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Pages\CashFlowPage;
+use App\Filament\Resources\AcademicYears\AcademicYearResource;
+use App\Filament\Resources\AcademicYears\Pages\ListAcademicYears;
+use App\Filament\Resources\Bills\Pages\ManageBills;
+use App\Filament\Resources\Companies\CompanyResource;
+use App\Filament\Resources\Enrollments\Pages\ListEnrollments;
 use App\Models\Company;
 use App\Models\Teacher;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class NavigationTest extends TestCase
@@ -19,7 +30,7 @@ class NavigationTest extends TestCase
         $groups = $this->navigationFor('admin');
 
         $this->assertSame(
-            ['Sala de aula', 'Acadêmico', 'Financeiro', 'Cadastros', 'Documentos', 'Atendimento', 'Configurações', 'Administração'],
+            ['Sala de aula', 'Acadêmico', 'Financeiro', 'Cadastros', 'Administração'],
             array_values(array_filter(array_keys($groups))),
         );
     }
@@ -28,11 +39,10 @@ class NavigationTest extends TestCase
     {
         $groups = $this->navigationFor('admin');
 
-        $this->assertSame(['Alunos', 'Turmas', 'Matrículas', 'Rematrículas', 'Boletins', 'Frequências', 'Agendas'], $groups['Acadêmico']);
-        $this->assertSame(['Faturas', 'Contas a pagar', 'Contas fixas', 'Contas e saldos', 'Fluxo de caixa', 'Resultado do mês', 'Inadimplência', 'Planos e mensalidades', 'Eventos e contribuições'], $groups['Financeiro']);
+        $this->assertSame(['Alunos', 'Turmas', 'Matrículas', 'Boletins', 'Frequências', 'Agendas', 'Documentos emitidos'], $groups['Acadêmico']);
+        $this->assertSame(['Faturas', 'Inadimplência', 'Contas a pagar', 'Contas e saldos', 'Relatórios', 'Eventos e contribuições'], $groups['Financeiro']);
         $this->assertSame(['Clientes', 'Professores', 'Fornecedores e funcionários'], $groups['Cadastros']);
-        $this->assertSame(['Empresa', 'Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas', 'Plano de contas'], $groups['Configurações']);
-        $this->assertSame(['Base de conhecimento', 'Documentos para envio'], $groups['Atendimento']);
+        $this->assertSame(['Configurações'], $groups['Administração']);
     }
 
     public function test_teacher_only_sees_classroom_and_academic_items(): void
@@ -53,13 +63,50 @@ class NavigationTest extends TestCase
         $groups = $this->navigationFor('secretary');
 
         $this->assertSame(['Diário de classe', 'Planos de aula'], $groups['Sala de aula']);
-        $this->assertSame(['Alunos', 'Turmas', 'Matrículas', 'Rematrículas', 'Boletins', 'Frequências', 'Agendas'], $groups['Acadêmico']);
-        $this->assertSame(['Faturas', 'Contas a pagar', 'Contas fixas', 'Contas e saldos', 'Fluxo de caixa', 'Resultado do mês', 'Inadimplência', 'Eventos e contribuições'], $groups['Financeiro']);
+        $this->assertSame(['Alunos', 'Turmas', 'Matrículas', 'Boletins', 'Frequências', 'Agendas', 'Documentos emitidos'], $groups['Acadêmico']);
+        $this->assertSame(['Faturas', 'Inadimplência', 'Contas a pagar', 'Contas e saldos', 'Relatórios', 'Eventos e contribuições'], $groups['Financeiro']);
         $this->assertSame(['Clientes', 'Professores', 'Fornecedores e funcionários'], $groups['Cadastros']);
-        $this->assertSame(['Documentos emitidos'], $groups['Documentos']);
-        $this->assertSame(['Base de conhecimento', 'Documentos para envio'], $groups['Atendimento']);
-        $this->assertSame(['Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas', 'Plano de contas'], $groups['Configurações']);
-        $this->assertArrayNotHasKey('Administração', $groups);
+        $this->assertSame(['Configurações'], $groups['Administração']);
+    }
+
+    public function test_clusters_group_their_screens_and_hide_what_the_profile_cannot_open(): void
+    {
+        $this->navigationFor('admin');
+
+        $this->assertSame([
+            'Administração' => ['Empresa', 'Usuários'],
+            'Acadêmico' => ['Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas'],
+            'Financeiro' => ['Planos e mensalidades', 'Plano de contas'],
+            'Atendimento' => ['Base de conhecimento', 'Documentos para envio'],
+        ], $this->subNavigation(ListAcademicYears::class));
+        $this->assertSame(['' => ['Matrículas', 'Rematrículas']], $this->subNavigation(ListEnrollments::class));
+        $this->assertSame(['' => ['Contas a pagar', 'Contas fixas']], $this->subNavigation(ManageBills::class));
+        $this->assertSame(['' => ['Fluxo de caixa', 'Resultado do mês']], $this->subNavigation(CashFlowPage::class));
+
+        $this->get(SettingsCluster::getUrl())->assertRedirect(CompanyResource::getUrl());
+    }
+
+    public function test_secretary_only_sees_the_settings_the_role_can_open(): void
+    {
+        $this->navigationFor('secretary');
+
+        $this->assertSame([
+            'Acadêmico' => ['Ano letivo', 'Bimestres', 'Níveis', 'Disciplinas'],
+            'Financeiro' => ['Plano de contas'],
+            'Atendimento' => ['Base de conhecimento', 'Documentos para envio'],
+        ], $this->subNavigation(ListAcademicYears::class));
+
+        $this->get(SettingsCluster::getUrl())->assertRedirect(AcademicYearResource::getUrl());
+        $this->get(CompanyResource::getUrl())->assertForbidden();
+    }
+
+    public function test_teacher_cannot_open_office_clusters(): void
+    {
+        $this->navigationFor('teacher');
+
+        foreach ([SettingsCluster::class, PayablesCluster::class, FinanceReportsCluster::class, EnrollmentsCluster::class] as $cluster) {
+            $this->get($cluster::getUrl())->assertForbidden();
+        }
     }
 
     public function test_each_menu_item_has_a_distinct_icon(): void
@@ -72,6 +119,18 @@ class NavigationTest extends TestCase
 
         $dupes = $icons->duplicates()->values()->all();
         $this->assertSame([], $dupes, 'Ícones repetidos: '.implode(', ', $dupes));
+    }
+
+    /** @return array<string, list<string>> grupo => rótulos das abas do cluster, na ordem */
+    private function subNavigation(string $page): array
+    {
+        $result = [];
+        foreach (Livewire::test($page)->instance()->getCachedSubNavigation() as $group) {
+            $result[(string) ($group->getLabel() ?? '')] = collect($group->getItems())
+                ->map(fn ($item) => $item->getLabel())->values()->all();
+        }
+
+        return $result;
     }
 
     /** @return array<string, list<string>> grupo => rótulos dos itens, na ordem do menu */

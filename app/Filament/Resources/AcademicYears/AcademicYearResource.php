@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\AcademicYears;
 
 use App\Enums\NavGroup;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Concerns\ChecksNavigationAccess;
-use App\Models\AcademicYear;
 use App\Filament\Resources\AcademicYears\Pages\CreateAcademicYear;
 use App\Filament\Resources\AcademicYears\Pages\EditAcademicYear;
 use App\Filament\Resources\AcademicYears\Pages\ListAcademicYears;
@@ -13,12 +13,12 @@ use App\Filament\Resources\AcademicYears\RelationManagers\SchoolItemsRelationMan
 use App\Filament\Resources\AcademicYears\Schemas\AcademicYearForm;
 use App\Filament\Resources\AcademicYears\Schemas\AcademicYearInfolist;
 use App\Filament\Resources\AcademicYears\Tables\AcademicYearsTable;
+use App\Models\AcademicYear;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class AcademicYearResource extends Resource
@@ -29,9 +29,11 @@ class AcademicYearResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
 
-    protected static string|UnitEnum|null $navigationGroup = NavGroup::Settings;
+    protected static string|UnitEnum|null $navigationGroup = NavGroup::Academic;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Ano letivo';
 

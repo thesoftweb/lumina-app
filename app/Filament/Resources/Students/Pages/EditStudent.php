@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Students\Pages;
 
+use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Resources\Students\StudentResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -29,7 +30,7 @@ class EditStudent extends EditRecord
             Action::make('createEnrollment')
                 ->label('Criar matrícula')
                 ->icon('heroicon-o-document-plus')
-                ->url(fn (): string => route('filament.admin.resources.enrollments.create', ['student_id' => $this->record->id])),
+                ->url(fn (): string => EnrollmentResource::getUrl('create', ['student_id' => $this->record->id])),
             DeleteAction::make(),
         ];
     }

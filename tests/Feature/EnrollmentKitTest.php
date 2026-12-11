@@ -9,6 +9,7 @@ use App\Filament\Resources\AcademicYears\Pages\ViewAcademicYear;
 use App\Filament\Resources\AcademicYears\RelationManagers\SchoolItemsRelationManager;
 use App\Filament\Resources\AssistantDocuments\Pages\ManageAssistantDocuments;
 use App\Filament\Resources\Enrollments\Pages\ViewEnrollment;
+use App\Filament\Resources\KnowledgeItems\KnowledgeItemResource;
 use App\Filament\Resources\KnowledgeItems\Pages\ManageKnowledgeItems;
 use App\Models\AcademicYear;
 use App\Models\AssistantDocument;
@@ -247,6 +248,6 @@ class EnrollmentKitTest extends TestCase
         Livewire::test(ManageKnowledgeItems::class)->assertTableActionHidden('delete', $item);
 
         $this->actingAsRole('teacher');
-        $this->get(route('filament.admin.resources.knowledge-items.index'))->assertForbidden();
+        $this->get(KnowledgeItemResource::getUrl())->assertForbidden();
     }
 }
