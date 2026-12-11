@@ -145,6 +145,8 @@ class AcademicYearProtectionTest extends TestCase
 
     public function test_attendance_only_lists_enrollments_covering_the_date(): void
     {
+        // Chamada não aceita data futura: o "hoje" do teste fica depois das duas datas
+        $this->travelTo('2027-03-20');
         $s = $this->scenario();
         $this->actingAs($s['user']);
 

@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\ChangePassword;
+use App\Http\Middleware\EnsurePasswordIsChanged;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,6 +31,14 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Link "Esqueceu a senha?" no login; envia o e-mail de redefinição (configure o MAIL_* no .env)
+            ->passwordReset()
+            ->userMenuItems([
+                Action::make('changePassword')
+                    ->label('Trocar senha')
+                    ->icon('heroicon-o-key')
+                    ->url(fn (): string => ChangePassword::getUrl()),
+            ])
             ->strictAuthorization()
             ->colors([
                 'primary' => Color::Sky,
@@ -55,6 +66,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                EnsurePasswordIsChanged::class,
             ]);
     }
 }

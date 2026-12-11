@@ -13,6 +13,7 @@ use App\Filament\Resources\Classrooms\Schemas\ClassroomForm;
 use App\Filament\Resources\Classrooms\Schemas\ClassroomInfolist;
 use App\Filament\Resources\Classrooms\Tables\ClassroomsTable;
 use App\Models\Classroom;
+use App\Support\TeacherPanel;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -78,14 +79,7 @@ class ClassroomResource extends Resource
 
         if (Auth::user()->hasRole('teacher')) {
             // Filter classrooms to only those assigned to the current teacher
-            $teacher = Auth::user()->teacher;
-            if ($teacher) {
-                $query->whereHas('teachers', function ($q) use ($teacher) {
-                    $q->where('teacher_id', $teacher->id);
-                });
-            } else {
-                $query->whereRaw('1 = 0');
-            }
+            $query->whereIn('classrooms.id', TeacherPanel::classroomIds(Auth::user()));
         }
 
         return $query;

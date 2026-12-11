@@ -6,7 +6,6 @@ use App\Enums\AssessmentMode;
 use App\Filament\Pages\Birthdays;
 use App\Filament\Pages\Gradebook;
 use App\Filament\Pages\ReportCards;
-use App\Filament\Resources\Teachers\Schemas\TeacherForm;
 use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\Classroom;
@@ -17,12 +16,15 @@ use App\Models\Enrollment;
 use App\Models\Grade;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\Term;
 use App\Models\User;
 use App\Services\GradeCalculationService;
 use App\Services\ReportCardService;
 use Database\Seeders\RolePermissionSeeder;
+use Filament\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -170,7 +172,7 @@ class TeacherPanelTest extends TestCase
             'grade' => 7.5,
         ]);
 
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         $classroom->update(['assessment_mode' => AssessmentMode::Concept]);
     }
 
@@ -192,9 +194,7 @@ class TeacherPanelTest extends TestCase
 
         $this->assertTrue($user->fresh()->teacher->is($teacher));
         $this->assertTrue($teacher->fresh()->user->is($user));
-        $this->assertTrue($user->fresh()->canAccessPanel(\Filament\Panel::make()));
-        $this->actingAs($user);
-        $this->assertArrayHasKey($user->id, TeacherForm::availableUserOptions($teacher));
+        $this->assertTrue($user->fresh()->canAccessPanel(Panel::make()));
     }
 
     private function scenario(): array
@@ -224,7 +224,7 @@ class TeacherPanelTest extends TestCase
         ]);
         $termId = DB::table('terms')->insertGetId(['name' => '1º Bimestre', 'year' => 2026, 'order' => 1, 'created_at' => now(), 'updated_at' => now()]);
 
-        return [$user, $teacher, $classroom, $enrollment, $assignment, \App\Models\Term::findOrFail($termId)];
+        return [$user, $teacher, $classroom, $enrollment, $assignment, Term::findOrFail($termId)];
     }
 
     private function student(string $name, string $document): Student

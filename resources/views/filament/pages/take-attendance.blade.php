@@ -9,9 +9,14 @@
                     @endforeach
                 </select>
             </label>
-            <label>Data <input type="date" wire:model.live="date" class="w-full rounded-lg"></label>
+            <label>Data <input type="date" wire:model.live="date" max="{{ now()->toDateString() }}" class="w-full rounded-lg"></label>
         </div>
-        @if ($classroomId && count($attendance))
+        @if ($dateError)
+            <p class="rounded-lg bg-danger-50 p-3 text-sm font-medium text-danger-700">{{ $dateError }}</p>
+        @elseif ($classroomId && count($attendance))
+            @if ($readOnlyReason)
+                <p class="rounded-lg bg-warning-50 p-3 text-sm font-medium text-warning-700">{{ $readOnlyReason }}</p>
+            @endif
             <table class="w-full text-sm">
                 <thead><tr><th>Aluno</th><th>Presente</th><th>Justificada</th><th>Justificativa</th></tr></thead>
                 <tbody>
@@ -25,7 +30,9 @@
                 @endforeach
                 </tbody>
             </table>
-            <x-filament::button wire:click="save">Salvar frequência</x-filament::button>
+            @unless ($readOnlyReason)
+                <x-filament::button wire:click="save">Salvar frequência</x-filament::button>
+            @endunless
         @elseif ($classroomId)
             <p>Nenhuma matrícula ativa encontrada.</p>
         @endif

@@ -11,6 +11,7 @@ use App\Models\Enrollment;
 use App\Services\Academic\AnnualResultCalculator;
 use App\Services\Academic\YearClosing;
 use App\Services\ReportCardService;
+use App\Support\TeacherPanel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -337,18 +338,14 @@ class ReportCards extends Page implements HasTable
         return Enrollment::query()
             ->with(['student', 'classroom.level', 'classroom.classroomSubjects.subject', 'academicYear', 'transcriptYear'])
             ->where('status', 'active')
-            ->when(Auth::user()->hasRole('teacher'), function (Builder $query): void {
-                $teacherId = Auth::user()->teacher?->id ?? 0;
-                $query->whereHas('classroom.teachers', fn (Builder $query) => $query->whereKey($teacherId));
-            });
+            // Boletins: o professor consulta também as turmas dos anos anteriores
+            ->when(Auth::user()->hasRole('teacher'), fn (Builder $query) => $query
+                ->whereIn('classroom_id', TeacherPanel::classroomIds(Auth::user(), currentYearOnly: false)));
     }
 
     private function classroomsQuery(): Builder
     {
         return Classroom::query()
-            ->when(Auth::user()->hasRole('teacher'), function (Builder $query): void {
-                $teacherId = Auth::user()->teacher?->id ?? 0;
-                $query->whereHas('teachers', fn (Builder $query) => $query->whereKey($teacherId));
-            });
+            ->when(Auth::user()->hasRole('teacher'), fn (Builder $query) => $query->taughtBy(Auth::user()->teacher?->id));
     }
 }

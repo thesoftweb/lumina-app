@@ -3,12 +3,13 @@
 namespace App\Filament\Resources\LessonPlans\Schemas;
 
 use App\Enums\LessonPlanStatus;
+use App\Support\TeacherPanel;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 
@@ -33,16 +34,26 @@ class LessonPlanForm
                             ->relationship(
                                 'classroom',
                                 'name',
-                                fn($query) => $isTeacher && $user->teacher
-                                    ? $query->whereHas('teachers', fn($q) => $q->where('teacher_id', $user->teacher->id))
+                                fn ($query) => $isTeacher
+                                    ? $query->whereIn('classrooms.id', $user->teacher ? TeacherPanel::classroomIds($user) : [])
                                     : $query
                             )
                             ->required()
+                            ->live()
                             ->searchable()
                             ->preload(),
 
                         Select::make('subject_id')
-                            ->relationship('subject', 'name')
+                            ->relationship(
+                                'subject',
+                                'name',
+                                // Professor: só as disciplinas que ele dá na turma escolhida
+                                fn ($query, $get) => $isTeacher
+                                    ? $query->whereIn('subjects.id', $user->teacher && $get('classroom_id')
+                                        ? TeacherPanel::classroomSubjects($user, (int) $get('classroom_id'))->pluck('subject_id')
+                                        : [])
+                                    : $query
+                            )
                             ->required()
                             ->searchable()
                             ->preload(),

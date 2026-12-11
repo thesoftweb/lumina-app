@@ -2,30 +2,33 @@
 
 namespace App\Filament\Resources\Teachers\Pages;
 
+use App\Filament\Resources\Teachers\Actions\TeacherAccessActions;
 use App\Filament\Resources\Teachers\TeacherResource;
-use App\Models\User;
+use App\Services\Teachers\TeacherAccess;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 
 class CreateTeacher extends CreateRecord
 {
     protected static string $resource = TeacherResource::class;
 
-    protected function mutateFormDataBeforeCreate(array $data): array
+    protected function beforeCreate(): void
     {
-        $user = User::query()
-            ->whereKey($data['user_id'])
-            ->whereHas('roles', fn ($query) => $query->where('name', 'teacher'))
-            ->when(Auth::user()?->company_id, fn ($query, $companyId) => $query->where('company_id', $companyId))
-            ->first();
-
-        if (! $user || $user->teacher()->exists()) {
-            throw ValidationException::withMessages([
-                'data.user_id' => 'Selecione um usuário teacher disponível da sua empresa.',
-            ]);
+        if ($this->data['grant_access'] ?? false) {
+            app(TeacherAccess::class)->assertEmailAvailable($this->data['email'] ?? null);
         }
+    }
 
-        return $data;
+    protected function afterCreate(): void
+    {
+        if ($this->data['grant_access'] ?? false) {
+            $password = app(TeacherAccess::class)->grant($this->getRecord());
+            TeacherAccessActions::notifyPassword($this->getRecord(), $password, 'Professor cadastrado com acesso ao painel');
+        }
+    }
+
+    protected function getCreatedNotification(): ?Notification
+    {
+        return ($this->data['grant_access'] ?? false) ? null : parent::getCreatedNotification();
     }
 }

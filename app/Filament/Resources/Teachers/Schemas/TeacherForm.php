@@ -2,16 +2,19 @@
 
 namespace App\Filament\Resources\Teachers\Schemas;
 
+use App\Models\Classroom;
 use App\Models\Teacher;
-use App\Models\User;
+use App\Services\Teachers\TeacherAccess;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 
 class TeacherForm
 {
@@ -25,14 +28,6 @@ class TeacherForm
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Select::make('user_id')
-                                    ->label('Usuário de acesso')
-                                    ->helperText('Selecione um usuário teacher ainda não vinculado a outro professor.')
-                                    ->options(fn (?Teacher $record): array => self::availableUserOptions($record))
-                                    ->searchable()
-                                    ->preload()
-                                    ->required()
-                                    ->unique(table: 'teachers', column: 'user_id', ignorable: fn (?Teacher $record) => $record),
                                 TextInput::make('name')
                                     ->prefixIcon('heroicon-o-user')
                                     ->label('Nome')
@@ -44,9 +39,10 @@ class TeacherForm
                                     ->nullable(),
                                 TextInput::make('email')
                                     ->prefixIcon('heroicon-o-envelope')
-                                    ->label('Email')
+                                    ->label('E-mail')
+                                    ->helperText('É o login do professor no painel.')
                                     ->email()
-                                    ->nullable()
+                                    ->required(fn (Get $get, ?Teacher $record): bool => (bool) $get('grant_access') || $record?->user_id !== null)
                                     ->unique(table: 'teachers', column: 'email', ignorable: fn ($record) => $record)
                                     ->maxLength(255),
                                 TextInput::make('phone')
@@ -129,12 +125,43 @@ class TeacherForm
                                     ->maxLength(255),
                             ]),
                     ]),
-                Section::make('Disciplinas atribuídas')
-                    ->description('Selecione as disciplinas que o professor leciona em cada turma.')
+                Section::make('Acesso ao painel')
+                    ->description('O professor entra em /admin com o e-mail e uma senha provisória, que ele troca no primeiro acesso.')
                     ->columnSpanFull()
                     ->schema([
+                        Toggle::make('grant_access')
+                            ->label('Dar acesso ao painel')
+                            ->helperText('Ao salvar, o sistema cria o acesso e mostra a senha provisória para você repassar.')
+                            ->default(true)
+                            ->live()
+                            ->dehydrated(false)
+                            ->visible(fn (?Teacher $record): bool => $record?->user_id === null),
+                        TextEntry::make('access_status')
+                            ->label('Situação do acesso')
+                            ->state(fn (?Teacher $record): string => $record ? TeacherAccess::status($record) : '')
+                            ->badge()
+                            ->color(fn (string $state): string => match ($state) {
+                                'Ativo' => 'success',
+                                'Bloqueado' => 'danger',
+                                default => 'warning',
+                            })
+                            ->helperText('Use os botões do topo para gerar nova senha ou bloquear o acesso.')
+                            ->visible(fn (?Teacher $record): bool => $record?->user_id !== null),
+                    ]),
+                Section::make('Turmas e disciplinas')
+                    ->columnSpanFull()
+                    ->schema([
+                        Select::make('classrooms')
+                            ->label('Turmas (professor regente)')
+                            ->helperText('O regente faz a chamada e o diário e lança as notas de todas as disciplinas da turma.')
+                            ->relationship('classrooms', 'name', fn (Builder $query) => $query->with('academicYear'))
+                            ->getOptionLabelFromRecordUsing(fn (Classroom $record): string => $record->name.($record->academicYear ? " ({$record->academicYear->description})" : ''))
+                            ->multiple()
+                            ->searchable()
+                            ->preload(),
                         Select::make('classroomSubjects')
-                            ->label('Turma / disciplina')
+                            ->label('Disciplinas específicas (opcional)')
+                            ->helperText('Só para professor especialista (ex.: Inglês, Educação Física): a disciplina sai do regente e passa para este professor.')
                             ->relationship('classroomSubjects', 'id')
                             ->getOptionLabelFromRecordUsing(
                                 fn ($record): string => ($record->classroom?->name ?? 'Turma').' - '.($record->subject?->name ?? 'Disciplina')
@@ -144,25 +171,5 @@ class TeacherForm
                             ->preload(),
                     ]),
             ]);
-    }
-
-    public static function availableUserOptions(?Teacher $record = null): array
-    {
-        return User::query()
-            ->whereHas('roles', fn (Builder $query) => $query->where('name', 'teacher'))
-            ->where(function (Builder $query) use ($record): void {
-                $query->whereDoesntHave('teacher')
-                    ->when(
-                        $record?->user_id,
-                        fn (Builder $query, int $userId) => $query->orWhere($query->qualifyColumn('id'), $userId)
-                    );
-            })
-            ->when(
-                Auth::user()?->company_id,
-                fn (Builder $query, int $companyId) => $query->where('company_id', $companyId)
-            )
-            ->orderBy('name')
-            ->pluck('name', 'id')
-            ->all();
     }
 }

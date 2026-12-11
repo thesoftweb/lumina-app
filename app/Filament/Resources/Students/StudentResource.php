@@ -12,6 +12,7 @@ use App\Filament\Resources\Students\Schemas\StudentForm;
 use App\Filament\Resources\Students\Schemas\StudentInfolist;
 use App\Filament\Resources\Students\Tables\StudentsTable;
 use App\Models\Student;
+use App\Support\TeacherPanel;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -77,10 +78,8 @@ class StudentResource extends Resource
         $user = Auth::user();
 
         if ($user->hasRole('teacher')) {
-            $teacherId = $user->teacher?->id;
-
-            return $teacherId
-                ? $query->whereHas('enrollments.classroom.teachers', fn (Builder $query) => $query->whereKey($teacherId))
+            return $user->teacher
+                ? $query->whereHas('enrollments', fn (Builder $query) => $query->whereIn('classroom_id', TeacherPanel::classroomIds($user)))
                 : $query->whereRaw('1 = 0');
         }
 
