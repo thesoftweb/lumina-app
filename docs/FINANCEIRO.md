@@ -9,7 +9,7 @@ ficar nos próximos meses.
 | --- | --- |
 | PR 1: Base e contas a pagar | Feito |
 | PR 2: Recebimentos no caixa | Feito |
-| PR 3: Previsibilidade e relatórios | A fazer |
+| PR 3: Previsibilidade e relatórios | Feito |
 
 ## Decisões
 
@@ -162,6 +162,35 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
 - **No extrato,** os lançamentos feitos à mão podem ser excluídos. Os automáticos se corrigem pela fatura ou pela
   conta a pagar.
 
+### Previsão e relatórios
+
+- **Financeiro › Fluxo de caixa** (3, 6 ou 12 meses):
+  - **Ponto de partida:** o saldo de hoje de todas as contas ativas.
+  - **Entradas previstas:**
+    - faturas em aberto, no dia do vencimento;
+    - mensalidades das matrículas ativas que ainda não têm fatura, estimadas pelo valor da última mensalidade e
+      pelo dia de pagamento da matrícula, até o fim do ano letivo;
+    - repasses futuros do cartão.
+  - **Saídas previstas:** contas a pagar em aberto (as vencidas contam hoje) e contas fixas, inclusive as ainda não
+    lançadas.
+  - **Duas linhas:**
+    - **"Se todos pagarem":** soma tudo, inclusive as faturas vencidas.
+    - **"Esperado":** desconta das faturas a vencer a inadimplência histórica e não conta as vencidas.
+  - **Alerta:** aparece quando o saldo esperado fica negativo, com o dia e o menor valor.
+  - **Abaixo:** tabela por mês e o realizado dos últimos 6 meses.
+- **Financeiro › Resultado do mês:**
+  - **O que mostra:** receitas menos despesas por categoria, mês a mês, com o total do ano e o ano anterior.
+  - **Regime de caixa:** conta a data em que o dinheiro entrou ou saiu. Transferências e ajustes de saldo não
+    entram.
+  - **"Exportar Excel":** baixa a tabela.
+  - **Indicadores:**
+    - **inadimplência:** quanto das faturas vencidas nos últimos 12 meses não foi pago até 30 dias depois do
+      vencimento;
+    - **custo por aluno:** despesas do mês passado ÷ matrículas ativas;
+    - **peso da folha:** grupo Pessoal ÷ receitas, nos últimos 12 meses;
+    - **despesas que mais cresceram:** média dos últimos 3 meses contra os 3 anteriores.
+- **Painel:** também mostra o menor saldo previsto nos próximos 3 meses.
+
 ### Agendamentos (cron do servidor rodando `schedule:run`)
 
 | Horário | Comando | O que faz |
@@ -182,4 +211,9 @@ Situações da conta a pagar: a vencer, vence hoje, vencida, paga e cancelada.
   Asaas em `PaymentSynchronizer::feeFor()`.
 - Lançamentos manuais: `App\Services\Finance\CashMovements` e
   `App\Filament\Resources\FinancialAccounts\Actions\CashActions`.
-- Testes: `tests/Feature/FinanceBillsTest.php` e `tests/Feature/FinanceCashTest.php`.
+- Previsão: `App\Services\Finance\CashFlow`; inadimplência: `App\Services\Finance\DelinquencyRate`; resultado e
+  indicadores: `App\Services\Finance\MonthlyResult`.
+- Telas: `App\Filament\Pages\CashFlowPage` (gráfico em `App\Filament\Widgets\CashProjectionChart`) e
+  `App\Filament\Pages\MonthlyResultPage`.
+- Testes: `tests/Feature/FinanceBillsTest.php`, `tests/Feature/FinanceCashTest.php` e
+  `tests/Feature/FinanceForecastTest.php`.

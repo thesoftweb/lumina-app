@@ -9,7 +9,7 @@ Grupos e ordem definidos em `app/Enums/NavGroup.php` (a ordem dos `case` é a or
 | (sem grupo) | Painel, Meu perfil (professor) |
 | Sala de aula | Fazer chamada, Lançar notas, Diário de classe, Planos de aula, Aniversariantes |
 | Acadêmico | Alunos, Turmas, Matrículas, Rematrículas, Boletins, Frequências, Agendas |
-| Financeiro | Faturas, Contas a pagar, Contas fixas, Contas e saldos, Inadimplência, Planos e mensalidades, Eventos e contribuições |
+| Financeiro | Faturas, Contas a pagar, Contas fixas, Contas e saldos, Fluxo de caixa, Resultado do mês, Inadimplência, Planos e mensalidades, Eventos e contribuições |
 | Cadastros | Clientes, Professores, Fornecedores e funcionários |
 | Documentos | Documentos emitidos |
 | Atendimento | Base de conhecimento, Documentos para envio |
@@ -39,6 +39,7 @@ O sistema tem três papéis, criados pelo `RolePermissionSeeder`. Quem tinha o a
 | Clientes (responsáveis financeiros) | total | ver, cadastrar, editar | — |
 | Faturas (cobranças dos alunos) | total | ver, gerar, editar | — |
 | Contas a pagar, contas fixas, contas e saldos, plano de contas, fornecedores e funcionários | total | ver, lançar, dar baixa, editar | — |
+| Fluxo de caixa, Resultado do mês | sim | sim | — |
 | Planos e mensalidades | total | — | — |
 | Turmas | total | ver, cadastrar, editar | ver as suas |
 | Professores | total | ver, cadastrar, editar | o próprio cadastro |
