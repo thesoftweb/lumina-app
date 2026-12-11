@@ -8,12 +8,16 @@ use App\Filament\Pages\TakeAttendance;
 use App\Models\AcademicYear;
 use App\Models\AccountPlan;
 use App\Models\Attendance;
+use App\Models\Bill;
+use App\Models\BillRecurrence;
 use App\Models\ClassDiary;
 use App\Models\Classroom;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Enrollment;
 use App\Models\Event;
+use App\Models\FinancialAccount;
+use App\Models\FinancialMovement;
 use App\Models\Grade;
 use App\Models\Invoice;
 use App\Models\IssuedDocument;
@@ -43,13 +47,15 @@ class RolesTest extends TestCase
         Enrollment::class, Student::class, Customer::class, Invoice::class,
         Classroom::class, Teacher::class, AcademicYear::class, Term::class, Subject::class, Level::class,
         Event::class, Schedule::class,
+        // Financeiro: admin e secretaria lançam, dão baixa e veem saldos
+        Supplier::class, AccountPlan::class, Bill::class, BillRecurrence::class, FinancialAccount::class, FinancialMovement::class,
     ];
 
     /** Registros lançados pelo professor: a secretaria só consulta (notas ela corrige, com motivo registrado). */
     private const PEDAGOGICAL_MODELS = [Attendance::class, ClassDiary::class, LessonPlan::class];
 
-    /** Usuários, empresa, preços e contas a pagar: só a direção. */
-    private const ADMIN_ONLY_MODELS = [User::class, Company::class, Plan::class, Supplier::class, AccountPlan::class];
+    /** Usuários, empresa e preços: só a direção. */
+    private const ADMIN_ONLY_MODELS = [User::class, Company::class, Plan::class];
 
     private function signInAs(string $role): User
     {
@@ -122,7 +128,7 @@ class RolesTest extends TestCase
     {
         $user = $this->signInAs('teacher');
 
-        foreach ([Enrollment::class, Customer::class, Invoice::class, Event::class, IssuedDocument::class, AcademicYear::class, ...self::ADMIN_ONLY_MODELS] as $model) {
+        foreach ([Enrollment::class, Customer::class, Invoice::class, Event::class, IssuedDocument::class, AcademicYear::class, Bill::class, FinancialAccount::class, FinancialMovement::class, Supplier::class, ...self::ADMIN_ONLY_MODELS] as $model) {
             $this->assertFalse($user->can('viewAny', $model), "{$model}: viewAny");
         }
 

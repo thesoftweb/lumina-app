@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Filament\Resources\Bills\BillResource;
+use App\Filament\Resources\FinancialAccounts\FinancialAccountResource;
+use App\Models\Bill;
+use App\Models\FinancialAccount;
+use Filament\Support\Icons\Heroicon;
+use Filament\Widgets\StatsOverviewWidget;
+use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Number;
+
+/** Painel e tela de contas a pagar: vencidas, próximos 7 dias e dinheiro disponível hoje. */
+class BillsOverviewWidget extends StatsOverviewWidget
+{
+    protected static ?int $sort = 2;
+
+    protected ?string $pollingInterval = null;
+
+    public static function canView(): bool
+    {
+        return (bool) Auth::user()?->hasAnyRole(['admin', 'secretary']);
+    }
+
+    protected function getStats(): array
+    {
+        $overdue = Bill::query()->overdue();
+        $week = Bill::query()->dueBetween(today(), today()->addDays(7));
+        $accounts = FinancialAccount::query()->active()->get();
+        $balance = $accounts->sum(fn (FinancialAccount $account): float => $account->balance());
+        $overdueCount = (clone $overdue)->count();
+        $weekCount = (clone $week)->count();
+        $billsUrl = BillResource::getUrl();
+
+        return [
+            Stat::make('Contas vencidas', self::money((clone $overdue)->sum('amount')))
+                ->description($overdueCount === 1 ? '1 conta a pagar vencida' : "{$overdueCount} contas a pagar vencidas")
+                ->descriptionIcon(Heroicon::OutlinedExclamationTriangle)
+                ->color($overdueCount > 0 ? 'danger' : 'gray')
+                ->url($billsUrl),
+            Stat::make('A pagar em 7 dias', self::money((clone $week)->sum('amount')))
+                ->description($weekCount === 1 ? '1 conta, incluindo hoje' : "{$weekCount} contas, incluindo hoje")
+                ->descriptionIcon(Heroicon::OutlinedCalendarDays)
+                ->color($weekCount > 0 ? 'warning' : 'gray')
+                ->url($billsUrl),
+            Stat::make('Saldo disponível hoje', self::money($balance))
+                ->description('Somando '.$accounts->pluck('name')->join(', ', ' e '))
+                ->descriptionIcon(Heroicon::OutlinedBuildingLibrary)
+                ->color($balance < 0 ? 'danger' : 'success')
+                ->url(FinancialAccountResource::getUrl()),
+        ];
+    }
+
+    private static function money(float|int|string|null $value): string
+    {
+        return Number::currency((float) $value, 'BRL', 'pt_BR');
+    }
+}

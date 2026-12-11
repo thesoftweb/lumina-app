@@ -17,7 +17,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class PlanResource extends Resource
@@ -30,7 +29,7 @@ class PlanResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 8;
 
     protected static ?string $navigationLabel = 'Planos e mensalidades';
 

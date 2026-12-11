@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Widgets\BillsOverviewWidget;
 use App\Filament\Widgets\BirthdaysWidget;
 use App\Filament\Widgets\EnrollmentsCountWidget;
 use App\Filament\Widgets\TeacherClassroomsWidget;
@@ -23,6 +24,7 @@ class Dashboard extends BaseDashboard
 
         return [
             EnrollmentsCountWidget::class,
+            BillsOverviewWidget::class,
         ];
     }
 }

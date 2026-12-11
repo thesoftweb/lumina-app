@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Dashboard;
+use App\Filament\Widgets\BillsOverviewWidget;
 use App\Filament\Widgets\EnrollmentsCountWidget;
 use App\Models\Customer;
 use App\Models\Enrollment;
@@ -16,7 +17,7 @@ class DashboardWidgetsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_dashboard_only_registers_the_academic_overview_widget(): void
+    public function test_admin_dashboard_registers_the_academic_and_bills_overview_widgets(): void
     {
         Role::create(['name' => 'admin', 'guard_name' => 'web']);
 
@@ -30,6 +31,7 @@ class DashboardWidgetsTest extends TestCase
 
         $this->assertSame([
             EnrollmentsCountWidget::class,
+            BillsOverviewWidget::class,
         ], (new Dashboard)->getWidgets());
     }
 

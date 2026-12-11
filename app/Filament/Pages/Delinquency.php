@@ -53,7 +53,7 @@ class Delinquency extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 7;
 
     protected static ?string $navigationLabel = 'Inadimplência';
 

@@ -28,7 +28,7 @@ class EventResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = NavGroup::Finance;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 9;
 
     protected static ?string $navigationLabel = 'Eventos e contribuições';
 

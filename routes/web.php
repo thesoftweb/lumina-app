@@ -5,6 +5,7 @@ use App\Http\Controllers\DocumentVerificationController;
 use App\Http\Controllers\EnrollmentContractController;
 use App\Http\Controllers\EnrollmentKitController;
 use App\Http\Controllers\EnrollmentSheetController;
+use App\Http\Controllers\Finance\BillFileController;
 use App\Http\Controllers\IssuedDocumentController;
 use App\Http\Controllers\Portal\PortalAgendaController;
 use App\Http\Controllers\Portal\PortalAuthController;
@@ -89,6 +90,11 @@ Route::prefix('enrollments')->name('enrollments.')->group(function () {
 Route::get('documentos-para-envio/{assistantDocument}', [EnrollmentKitController::class, 'document'])
     ->middleware('auth')
     ->name('assistant-documents.file');
+
+Route::get('financeiro/contas-a-pagar/{bill}/{file}', [BillFileController::class, 'show'])
+    ->middleware('auth')
+    ->whereIn('file', ['anexo', 'comprovante'])
+    ->name('bills.file');
 
 Route::middleware('auth')->prefix('report-cards')->name('report-cards.')->group(function () {
     Route::get('{enrollment}', [ReportCardController::class, 'show'])->name('show');
